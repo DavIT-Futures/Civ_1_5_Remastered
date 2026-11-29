@@ -130,5 +130,26 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.True(copy.Import(new MemoryStream(content)));
 			Assert.Equal(CombatResolver.PeakStrikeMarks - 1, copy.ObtainLostHitPoints(0, 0, 1));
 		}
+
+		[Fact]
+		public void WipeClearsAssignedDamageAndEliteStatus()
+		{
+			UnitHealth health = new UnitHealth();
+			health.Assign(2, 10, 5, 3, true);
+			health.Assign(2, 11, 5, 2, true);
+
+			health.Wipe(2, 10);
+
+			Assert.Equal(0, health.ObtainLostHitPoints(2, 10, 5));
+			Assert.False(health.VerifyElite(2, 10, 5));
+			Assert.Equal(3, health.ObtainHitPoints(2, 10, 5, false));
+			Assert.Equal(2, health.ObtainLostHitPoints(2, 11, 5));
+			Assert.True(health.VerifyElite(2, 11, 5));
+
+			health.WipeAll();
+
+			Assert.Equal(0, health.ObtainLostHitPoints(2, 11, 5));
+			Assert.False(health.VerifyElite(2, 11, 5));
+		}
 	}
 }
