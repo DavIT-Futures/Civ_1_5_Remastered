@@ -34,5 +34,13 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.Equal(near, far);
 			Assert.Equal(6, near);
 		}
+
+		[Fact]
+		public void PalaceHalvesCorruptionAndOverridesCourthouse()
+		{
+			Assert.Equal(4, CorruptionRules.Corruption(20, 16, Monarchy, courthouse: false, palace: true));
+			Assert.Equal(4, CorruptionRules.Corruption(20, 16, Monarchy, courthouse: true, palace: true));
+			Assert.Equal(0, CorruptionRules.Corruption(0, 16, Monarchy, courthouse: false, palace: false));
+		}
 	}
 }
