@@ -58,5 +58,16 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.Equal(3, republicCorruption);
 			Assert.True(despotismCorruption > monarchyCorruption && monarchyCorruption > republicCorruption);
 		}
+
+		[Fact]
+		public void AnarchyHasHighestCorruptionZeroDistanceHasNoneAndCommunismCourthouseReducesByThreeQuarters()
+		{
+			const int anarchy = 0;
+
+			Assert.Equal(12, CorruptionRules.Corruption(20, 16, anarchy, courthouse: false, palace: false));
+			Assert.Equal(3, CorruptionRules.Corruption(20, 16, anarchy, courthouse: true, palace: false));
+			Assert.Equal(0, CorruptionRules.Corruption(20, 0, anarchy, courthouse: false, palace: false));
+			Assert.Equal(1, CorruptionRules.Corruption(30, 25, CorruptionRules.CommunismRegime, courthouse: true, palace: false));
+		}
 	}
 }
