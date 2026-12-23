@@ -32,5 +32,16 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.Equal(400, ScoreRules.ComputeConquestBonus(0, 550));
 			Assert.Equal(400, ScoreRules.ComputeConquestBonus(1, 600));
 		}
+
+		[Fact]
+		public void ConquestBonusAndSpaceshipTruncationEdgeCases()
+		{
+			Assert.Equal(1, ScoreRules.ComputeSpaceshipScore(1, 3));
+			Assert.Equal(0, ScoreRules.ComputeSpaceshipScore(50, -2));
+			Assert.Equal(-100, ScoreRules.ComputeConquestBonus(0, 800));
+			Assert.Equal(2200, ScoreRules.ComputeConquestBonus(7, 0));
+			Assert.Equal(20, ScoreRules.ComputeCitizenScore(10, 0, 0));
+			Assert.Equal(10, ScoreRules.ComputeCitizenScore(0, 10, 0));
+		}
 	}
 }
