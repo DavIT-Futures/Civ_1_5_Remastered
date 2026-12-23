@@ -1,0 +1,79 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="FAQ" description="Odpowiedzi na częste pytania o Civ 1.5 Remastered: jaki CIV.EXE jest potrzebny, awarie przy starcie, pliki gry i zapisy.">
+  <h1>Najczęstsze pytania</h1>
+  <p class="lead">Krótkie odpowiedzi na pytania, które gracze zadają najczęściej.</p>
+
+  <h2 id="which-civ-exe">Jakiego CIV.EXE potrzebuję?</h2>
+  <p>
+    Civ 1.5 Remastered jest przetłumaczony z jednego konkretnego wydania Civilization 1 dla DOS i odczytuje dane ze
+    stałych miejsc w oryginalnym pliku <code>CIV.EXE</code>. Działa tylko to wydanie:
+  </p>
+  <div class="table-scroll">
+    <table>
+      <tbody>
+        <tr><td>Plik</td><td><code>CIV.EXE</code></td></tr>
+        <tr><td>Rozmiar</td><td><strong>302 982 bajty</strong></td></tr>
+        <tr><td>SHA-256</td><td><code>31e35b01f4d00df81685dfcb81e6de196a3876bd2afff6e39cbbfd964f5852ad</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Sprawdź swoją kopię:</p>
+  <pre><code># Windows (Wiersz polecenia lub PowerShell)
+certutil -hashfile CIV.EXE SHA256
+
+# Linux
+sha256sum CIV.EXE
+
+# macOS
+shasum -a 256 CIV.EXE</code></pre>
+  <p>Inne wydania oryginalnej gry nie są jeszcze obsługiwane, nawet jeśli są wszystkie pliki.</p>
+
+  <h2 id="source-array">Gra kończy się błędem „Source array was not long enough”</h2>
+  <p>
+    Twój <code>CIV.EXE</code> to inne wydanie niż obsługiwane (zobacz <a href="#which-civ-exe">wyżej</a>). Kopie z
+    różnych stron to często różne wydania, więc inne źródło pomoże tylko wtedy, gdy jego <code>CIV.EXE</code> ma
+    rozmiar i SHA-256 podane wyżej. Nowsze wersje Civ 1.5 Remastered sprawdzają plik przed startem i zamiast awarii
+    pokazują te informacje.
+  </p>
+
+  <h2 id="where-files">Gdzie umieścić pliki oryginalnej gry?</h2>
+  <p>
+    W folderze o nazwie <code>CIVILIZATION</code> obok <code>Civ_1_5_Remastered.Desktop.exe</code> (lub
+    <code>Civ_1_5_Remastered.Desktop</code> na Linux/macOS). Skopiuj zawartość folderu gry (tego z
+    <code>CIV.EXE</code>), a nie folder zagnieżdżony w innym folderze. Program znajdzie folder
+    <code>CIVILIZATION</code> także w dowolnym folderze nad swoim. Pełna instrukcja jest na stronie
+    <a href="../get-started/">Jak zacząć</a>.
+  </p>
+
+  <h2 id="dosbox">Czy potrzebuję DOSBoxa albo instalacji?</h2>
+  <p>Nie. Civ 1.5 Remastered to samodzielny program dla Windows, Linux i macOS. Wystarczy skopiować obok niego folder oryginalnej gry.</p>
+
+  <h2 id="missing-files">Gra pisze, że brakuje plików</h2>
+  <p>
+    Okno pokazuje, których plików brakuje i gdzie program ich szukał. Na Linux i macOS nazwy plików muszą być pisane
+    wielkimi literami (na przykład <code>CIV.EXE</code>, a nie <code>civ.exe</code>).
+  </p>
+
+  <h2 id="no-music">Nie ma muzyki</h2>
+  <p>
+    Muzyka wymaga oryginalnych sterowników dźwięku <code>ASOUND.CVL</code>, <code>ISOUND.CVL</code>,
+    <code>NSOUND.CVL</code>, <code>RSOUND.CVL</code> i <code>TSOUND.CVL</code> w folderze <code>CIVILIZATION</code>.
+    Jeśli któregoś brakuje, jego tryb dźwięku nie zagra. Więcej na stronie <a href="../sound/">Dźwięk</a>.
+  </p>
+
+  <h2 id="saved-games">Czy mogę używać starych zapisów gry?</h2>
+  <p>
+    Tak. Zapisy to oryginalne pliki <code>CIVIL0.SVE</code> – <code>CIVIL19.SVE</code>, a oryginalna gra nadal wczyta
+    zapisy zrobione w Civ 1.5 Remastered. Zostają w folderze <code>CIVILIZATION</code>, więc nowa wersja potrzebuje
+    tylko tego samego folderu obok siebie.
+  </p>
+
+  <h2 id="report">Coś innego nie działa</h2>
+  <p>
+    Zgłoś problem na <a href="https://github.com/DavIT-Futures/Civ_1_5_Remastered/issues">GitHubie</a> i dołącz log
+    awarii, rozmiar swojego <code>CIV.EXE</code> oraz system operacyjny.
+  </p>
+</Layout>

@@ -139,6 +139,26 @@ A C# remaster of Civilization (1991) for DOS. The original `CIV.EXE` is translat
    shows which file it needs instead of starting (older builds crashed with "Source array was not long enough").
 3. Run `Civ_1_5_Remastered.Desktop.exe` (or `./Civ_1_5_Remastered.Desktop` on Linux/macOS).
 
+## FAQ
+
+**Which `CIV.EXE` do I need?**
+Only one release of the original game is supported: `CIV.EXE` with **302 982 bytes**, SHA-256 `31e35b01f4d00df81685dfcb81e6de196a3876bd2afff6e39cbbfd964f5852ad`.
+Check it with `certutil -hashfile CIV.EXE SHA256` (Windows), `sha256sum CIV.EXE` (Linux) or `shasum -a 256 CIV.EXE` (macOS).
+
+**The game crashes with "Source array was not long enough".**
+Your `CIV.EXE` is another release. Copies from different sites are often different releases, so another source only helps if its `CIV.EXE` matches the size and SHA-256 above. Since version 1.9.0 the game shows this instead of crashing.
+
+**Do I need DOSBox?**
+No. The program is standalone; just put the original game folder next to it, named `CIVILIZATION`. On Linux and macOS the file names must be in uppercase.
+
+**There is no music.**
+The sound drivers `ASOUND.CVL`, `ISOUND.CVL`, `NSOUND.CVL`, `RSOUND.CVL` and `TSOUND.CVL` must be in the `CIVILIZATION` folder.
+
+**Can I use my old saved games?**
+Yes. Saves are the original `CIVIL0.SVE` – `CIVIL19.SVE` files, and the DOS game can still load them.
+
+More answers: **[FAQ page](https://davit-futures.github.io/Civ_1_5_Remastered/faq/)**.
+
 ## Legal
 
 Civ 1.5 Remastered is an unofficial fan project. It is not affiliated with or endorsed by MicroProse, Firaxis Games or

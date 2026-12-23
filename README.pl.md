@@ -139,6 +139,26 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
    pokaże, jakiego pliku potrzebuje (starsze wersje kończyły się błędem "Source array was not long enough").
 3. Uruchom `Civ_1_5_Remastered.Desktop.exe` (lub `./Civ_1_5_Remastered.Desktop` na Linux/macOS).
 
+## FAQ
+
+**Jakiego `CIV.EXE` potrzebuję?**
+Obsługiwane jest tylko jedno wydanie oryginalnej gry: `CIV.EXE` o rozmiarze **302 982 bajty**, SHA-256 `31e35b01f4d00df81685dfcb81e6de196a3876bd2afff6e39cbbfd964f5852ad`.
+Sprawdzisz to poleceniem `certutil -hashfile CIV.EXE SHA256` (Windows), `sha256sum CIV.EXE` (Linux) lub `shasum -a 256 CIV.EXE` (macOS).
+
+**Gra kończy się błędem „Source array was not long enough”.**
+Twój `CIV.EXE` to inne wydanie. Kopie z różnych stron to często różne wydania, więc inne źródło pomoże tylko wtedy, gdy jego `CIV.EXE` ma rozmiar i SHA-256 podane wyżej. Od wersji 1.9.0 gra zamiast awarii pokazuje tę informację.
+
+**Czy potrzebuję DOSBoxa?**
+Nie. Program jest samodzielny; wystarczy położyć obok niego folder oryginalnej gry o nazwie `CIVILIZATION`. Na Linux i macOS nazwy plików muszą być pisane wielkimi literami.
+
+**Nie ma muzyki.**
+W folderze `CIVILIZATION` muszą być sterowniki dźwięku `ASOUND.CVL`, `ISOUND.CVL`, `NSOUND.CVL`, `RSOUND.CVL` i `TSOUND.CVL`.
+
+**Czy mogę używać starych zapisów gry?**
+Tak. Zapisy to oryginalne pliki `CIVIL0.SVE` – `CIVIL19.SVE`, a gra DOS nadal je wczyta.
+
+Więcej odpowiedzi: **[strona FAQ](https://davit-futures.github.io/Civ_1_5_Remastered/pl/faq/)**.
+
 ## Nota prawna
 
 Civ 1.5 Remastered to nieoficjalny projekt fanowski. Nie jest w żaden sposób powiązany z firmami MicroProse, Firaxis Games ani Take-Two Interactive, ani przez nie zatwierdzony. Civilization jest zastrzeżonym znakiem towarowym odpowiednich właścicieli. Repozytorium nie zawiera żadnych plików oryginalnej gry. Kod projektu udostępniony jest na licencji MIT, patrz `LICENSE`.
