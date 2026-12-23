@@ -31,6 +31,44 @@ sha256sum CIV.EXE
 shasum -a 256 CIV.EXE</code></pre>
   <p>Inne wydania oryginalnej gry nie są jeszcze obsługiwane, nawet jeśli są wszystkie pliki.</p>
 
+  <h3 id="which-version">Jaka to wersja?</h3>
+  <p>
+    Teksty samej gry podają „Version 474.01”, ale późniejsze łatki ich nie zmieniały. Według listy rozmiarów
+    <code>CIV.EXE</code> na <a href="https://forums.civfanatics.com/threads/civ-dos-version-differences.147869/">CivFanatics</a> 302 982 bajty mają łatki <strong>474.03 i 474.04</strong>;
+    474.01 (304 512 bajtów) i 474.05 (305 030 bajtów) nie działają. Między tymi wersjami różni się tylko
+    <code>CIV.EXE</code>. Wersje dla Windows (CivWin, CivNet) to inne programy i nie mają DOS-owego <code>CIV.EXE</code>.
+  </p>
+
+  <h3 id="where-to-get">Skąd ją wziąć?</h3>
+  <ul class="plain-list">
+    <li>
+      <strong>Żaden sklep cyfrowy nie sprzedaje dziś Civilization 1.</strong> Nie ma jej na Steamie, a na GOG jest
+      tylko <a href="https://www.gog.com/dreamlist/game/sid-meier-s-civilization">życzeniem na Dreamliście</a>, na które można zagłosować.
+    </li>
+    <li>
+      <strong>Używany oryginał</strong> (pudełko, dyskietki 3,5" lub 5,25") to legalna droga:
+      <a href="https://allegro.pl/listing?string=civilization%20microprose%20dos">Allegro</a>, <a href="https://www.ebay.com/sch/i.html?_nkw=Sid+Meier%27s+Civilization+MS-DOS+1991">eBay</a> albo sklep z grami retro. Wpisz w wyszukiwarkę
+      <em>Civilization MicroProse DOS dyskietki</em>, <em>Sid Meier's Civilization MS-DOS 1991</em> lub
+      <em>Civilization DOS 474.04</em>. Jeśli ogłoszenie podaje wersję (numer łatki), dopytaj o nią sprzedawcę.
+    </li>
+    <li>
+      <strong>Jeśli masz grę</strong> z lat 90., skopiuj folder ze starego komputera albo zainstaluj ją z dyskietek
+      (np. w DOSBoksie) i skopiuj zainstalowany folder.
+    </li>
+  </ul>
+  <p>Potem sprawdź rozmiar i SHA-256 pliku <code>CIV.EXE</code>:</p>
+  <pre><code># Windows (PowerShell)
+(Get-Item CIV.EXE).Length
+Get-FileHash CIV.EXE -Algorithm SHA256
+
+# Linux
+stat -c %s CIV.EXE
+sha256sum CIV.EXE
+
+# macOS
+stat -f %z CIV.EXE
+shasum -a 256 CIV.EXE</code></pre>
+
   <h2 id="source-array">Gra kończy się błędem „Source array was not long enough”</h2>
   <p>
     Twój <code>CIV.EXE</code> to inne wydanie niż obsługiwane (zobacz <a href="#which-civ-exe">wyżej</a>). Kopie z
