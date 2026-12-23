@@ -134,6 +134,9 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
 2. Umieść pliki Civilization 1 dla DOS w folderze o nazwie `CIVILIZATION` obok `Civ_1_5_Remastered.Desktop.exe` (lub `Civ_1_5_Remastered.Desktop` na Linux/macOS).
    Pliki gry nie są częścią tego repozytorium; kopię znajdziesz np. wyszukując
    [CIVILIZATION.zip Civilization 1991 DOS](https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org).
+   Obsługiwane jest tylko jedno wydanie `CIV.EXE`: **302 982 bajty**, SHA-256
+   `31e35b01f4d00df81685dfcb81e6de196a3876bd2afff6e39cbbfd964f5852ad`. Przy innym wydaniu gra zamiast startu
+   pokaże, jakiego pliku potrzebuje (starsze wersje kończyły się błędem "Source array was not long enough").
 3. Uruchom `Civ_1_5_Remastered.Desktop.exe` (lub `./Civ_1_5_Remastered.Desktop` na Linux/macOS).
 
 ## Nota prawna

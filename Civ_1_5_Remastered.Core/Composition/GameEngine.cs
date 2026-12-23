@@ -17,9 +17,9 @@ namespace Civ_1_5_Remastered.Core.Composition
 		private const ushort OperatingSystemArgumentBlockAddress = 0x5920;
 		private const ushort OperatingSystemEnvironmentBlockAddress = 0x5922;
 		private const string ProgramFileName = "CIV.EXE";
-		private const ushort ProgramLoadSegment = 0x1081;
-		private const int ProgramContentOffset = 0x254e0;
-		private const int ProgramContentSize = 0xb84e;
+		private const ushort ProgramLoadSegment = GameFolderCheck.ProgramLoadSegment;
+		private const int ProgramContentOffset = GameFolderCheck.ProgramContentOffset;
+		private const int ProgramContentSize = GameFolderCheck.ProgramContentSize;
 		private const ushort ProgramContentSegment = 0x35cf;
 		private const ushort ProgramDataSegment = 0x3b01;
 		private const ushort StartupMemoryMarkAddress = 0x588e;
