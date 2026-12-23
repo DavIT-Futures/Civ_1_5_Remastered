@@ -3,12 +3,25 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Civ_1_5_Remastered.Machine.Library;
 
 namespace Civ_1_5_Remastered.Core.Engine.Session
 {
 	public static class GameFolderCheck
 	{
 		public const string FolderLabel = "CIVILIZATION";
+
+		public const string ProgramFileName = "CIV.EXE";
+
+		public const ushort ProgramLoadSegment = 0x1081;
+
+		public const int ProgramContentOffset = 0x254e0;
+
+		public const int ProgramContentSize = 0xb84e;
+
+		public const long SupportedProgramLength = 302982;
+
+		public const string SupportedProgramHash = "31e35b01f4d00df81685dfcb81e6de196a3876bd2afff6e39cbbfd964f5852ad";
 
 		public const string SearchAddress = "https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org";
 
@@ -68,6 +81,14 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 				missing = FindMissing(candidate);
 				if (missing.Count == 0)
 				{
+					string program = Path.Combine(candidate, ProgramFileName);
+
+					if (!CheckProgram(File.ReadAllBytes(program), out string problem))
+					{
+						message = DescribeUnsupportedProgram(program, problem);
+						return false;
+					}
+
 					message = Summarize(candidate);
 					return true;
 				}
@@ -120,6 +141,50 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 			text.AppendLine("File names must be in uppercase on systems that care about letter case.");
 			message = text.ToString();
 			return false;
+		}
+
+		/// <summary>
+		/// Checks that CIV.EXE is the build whose layout the remaster was translated from. Other builds unpack to an image
+		/// of another size and crash on load with "Source array was not long enough".
+		/// </summary>
+		public static bool CheckProgram(byte[] executable, out string problem)
+		{
+			byte[] image;
+
+			try
+			{
+				image = PackedProgram.Unpack(executable, ProgramLoadSegment);
+			}
+			catch (Exception exception) when (exception is InvalidDataException or IndexOutOfRangeException or ArgumentException)
+			{
+				problem = "it could not be unpacked (" + exception.Message + ")";
+				return false;
+			}
+
+			if (image.Length < ProgramContentOffset + ProgramContentSize)
+			{
+				problem = "it unpacks to " + image.Length + " bytes, but at least " + (ProgramContentOffset + ProgramContentSize) + " are needed";
+				return false;
+			}
+
+			problem = string.Empty;
+			return true;
+		}
+
+		public static string DescribeUnsupportedProgram(string program, string problem)
+		{
+			long length = File.Exists(program) ? new FileInfo(program).Length : 0;
+
+			StringBuilder text = new StringBuilder();
+			text.AppendLine("The file " + program + " is another release of Civilization 1 than the one this remaster supports:");
+			text.AppendLine("    " + problem + ".");
+			text.AppendLine();
+			text.AppendLine("Your CIV.EXE has " + length + " bytes. The supported CIV.EXE has " + SupportedProgramLength + " bytes, SHA-256:");
+			text.AppendLine("    " + SupportedProgramHash);
+			text.AppendLine();
+			text.AppendLine("Copy a game folder of that release into the folder " + FolderLabel + ".");
+			text.AppendLine("Other releases are not supported yet, even when all files are present.");
+			return text.ToString();
 		}
 
 		public static string ExpectedLocation()
