@@ -11,11 +11,11 @@
   </a>
 </p>
 
-### 🌐 Oficjalna strona projektu: <br/> [https://davit-futures.github.io/Civ_1_5_Remastered/pl/](https://davit-futures.github.io/Civ_1_5_Remastered/pl/)
+### 🌐 Oficjalna strona projektu: <br/> [https://civ1.davit.com.pl/pl/](https://civ1.davit.com.pl/pl/)
 
 <br/>
 
-<a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/">
+<a href="https://civ1.davit.com.pl/pl/">
   <img src="website/public/screens/civ1-title.png" alt="Ekran tytułowy Sid Meier's Civilization (1991)" width="700" />
 </a>
 
@@ -25,13 +25,13 @@
 
 <p>
   <a href="https://github.com/DavIT-Futures/Civ_1_5_Remastered/actions/workflows/release.yml"><img src="https://github.com/DavIT-Futures/Civ_1_5_Remastered/actions/workflows/release.yml/badge.svg" alt="Build & Release" /></a>
-  <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/"><img src="https://github.com/DavIT-Futures/Civ_1_5_Remastered/actions/workflows/website.yml/badge.svg" alt="Website" /></a>
+  <a href="https://civ1.davit.com.pl/pl/"><img src="https://github.com/DavIT-Futures/Civ_1_5_Remastered/actions/workflows/website.yml/badge.svg" alt="Website" /></a>
   <a href="https://github.com/DavIT-Futures/Civ_1_5_Remastered/releases/latest"><img src="https://img.shields.io/github/v/release/DavIT-Futures/Civ_1_5_Remastered?logo=github&color=347d39" alt="GitHub Release" /></a>
   <a href="#jak-zagrać"><img src="https://img.shields.io/badge/Platformy-Windows%20%7C%20Linux%20%7C%20macOS-blue?logo=linux&logoColor=white" alt="Windows | Linux | macOS" /></a>
   <a href="#jak-zagrać"><img src="https://img.shields.io/badge/DOSBox-Zbędny-brightgreen" alt="DOSBox zbędny" /></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512bd4?logo=dotnet" alt=".NET 10" /></a>
   <a href="https://avaloniaui.net/"><img src="https://img.shields.io/badge/Avalonia-12.1-8b5cf6?logo=avaloniaui" alt="Avalonia UI" /></a>
-  <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/"><img src="https://img.shields.io/badge/Website-Astro_5-bc52ee?logo=astro" alt="Website Astro" /></a>
+  <a href="https://civ1.davit.com.pl/pl/"><img src="https://img.shields.io/badge/Website-Astro_5-bc52ee?logo=astro" alt="Website Astro" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
 </p>
 
@@ -72,14 +72,14 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/#dlc-poland-japan">
+      <a href="https://civ1.davit.com.pl/pl/whats-new/#dlc-poland-japan">
         <img src="website/public/screens/dlc-leaders.png" alt="DLC: Polska i Japonia" />
         <br />
         <strong>Two New Civs: Polska i Japonia</strong>
       </a>
     </td>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/#unit-health">
+      <a href="https://civ1.davit.com.pl/pl/whats-new/#unit-health">
         <img src="website/public/screens/unit-health-zoom.png" alt="Paski zdrowia i walka" />
         <br />
         <strong>Paski zdrowia i walka</strong>
@@ -88,14 +88,14 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/#city-projects">
+      <a href="https://civ1.davit.com.pl/pl/whats-new/#city-projects">
         <img src="website/public/screens/city-resources-badges.png" alt="Projekty miejskie i surowce" />
         <br />
         <strong>Projekty miejskie i surowce</strong>
       </a>
     </td>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/sound/">
+      <a href="https://civ1.davit.com.pl/pl/sound/">
         <img src="website/public/screens/sound-mode-select.png" alt="Osiem autentycznych trybów dźwięku" />
         <br />
         <strong>Osiem autentycznych trybów dźwięku</strong>
@@ -104,14 +104,14 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/#load-game">
+      <a href="https://civ1.davit.com.pl/pl/whats-new/#load-game">
         <img src="website/public/screens/load-game.png" alt="Wczytaj grę w menu" />
         <br />
         <strong>Wczytaj grę w menu</strong>
       </a>
     </td>
     <td align="center" width="50%">
-      <a href="https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/#saves">
+      <a href="https://civ1.davit.com.pl/pl/whats-new/#saves">
         <img src="website/public/screens/saves.png" alt="Dwadzieścia slotów zapisu i autozapisy" />
         <br />
         <strong>Dwadzieścia slotów zapisu i autozapisy</strong>
@@ -120,7 +120,7 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
   </tr>
 </table>
 
-👉 **[Zobacz pełną listę zmian na stronie Co nowego](https://davit-futures.github.io/Civ_1_5_Remastered/pl/whats-new/)** • **[Architektura dźwięku i sterowniki audio](https://davit-futures.github.io/Civ_1_5_Remastered/pl/sound/)** • **[Dokumentacja projektu](https://davit-futures.github.io/Civ_1_5_Remastered/pl/)**
+👉 **[Zobacz pełną listę zmian na stronie Co nowego](https://civ1.davit.com.pl/pl/whats-new/)** • **[Architektura dźwięku i sterowniki audio](https://civ1.davit.com.pl/pl/sound/)** • **[Dokumentacja projektu](https://civ1.davit.com.pl/pl/)**
 
 ## Jak zagrać
 
@@ -130,7 +130,7 @@ Remaster w C# gry Civilization (1991) z DOS. Oryginalny plik `CIV.EXE` został p
    - [🍏 macOS Apple Silicon (tar.gz)](https://github.com/DavIT-Futures/Civ_1_5_Remastered/releases/latest/download/Civ_1_5_Remastered-macos-arm64.tar.gz)
    - [🍏 macOS Intel (tar.gz)](https://github.com/DavIT-Futures/Civ_1_5_Remastered/releases/latest/download/Civ_1_5_Remastered-macos-x64.tar.gz)
 
-   *(lub odwiedź [stronę Pobierz](https://davit-futures.github.io/Civ_1_5_Remastered/pl/download/) albo [Wydania GitHub](https://github.com/DavIT-Futures/Civ_1_5_Remastered/releases))*
+   *(lub odwiedź [stronę Pobierz](https://civ1.davit.com.pl/pl/download/) albo [Wydania GitHub](https://github.com/DavIT-Futures/Civ_1_5_Remastered/releases))*
 2. Umieść pliki Civilization 1 dla DOS w folderze o nazwie `CIVILIZATION` obok `Civ_1_5_Remastered.Desktop.exe` (lub `Civ_1_5_Remastered.Desktop` na Linux/macOS).
    Pliki gry nie są częścią tego repozytorium; kopię znajdziesz np. wyszukując
    [CIVILIZATION.zip Civilization 1991 DOS](https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org).
@@ -146,7 +146,7 @@ Obsługiwane jest tylko jedno wydanie oryginalnej gry: `CIV.EXE` o rozmiarze **3
 Sprawdzisz to poleceniem `certutil -hashfile CIV.EXE SHA256` (Windows), `sha256sum CIV.EXE` (Linux) lub `shasum -a 256 CIV.EXE` (macOS).
 
 **Jaka to wersja i skąd ją wziąć?**
-Według [listy rozmiarów `CIV.EXE` na CivFanatics](https://forums.civfanatics.com/threads/civ-dos-version-differences.147869/) 302 982 bajty mają łatki DOS **474.03 i 474.04** (474.01 i 474.05 nie działają; teksty w grze w każdej łatce podają 474.01). Civilization 1 nie jest już sprzedawana w sklepach cyfrowych; kopie gry DOS znajdziesz w archiwach internetowych: [wyszukaj w Google "CIVILIZATION.zip Civilization 1991 DOS archive.org"](https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org). Kopie się różnią, więc jeśli rozmiar się nie zgadza, spróbuj innej. Rozmiar sprawdzisz poleceniem `(Get-Item CIV.EXE).Length` (PowerShell), `stat -c %s CIV.EXE` (Linux) lub `stat -f %z CIV.EXE` (macOS). Więcej na [stronie FAQ](https://davit-futures.github.io/Civ_1_5_Remastered/pl/faq/#where-to-get).
+Według [listy rozmiarów `CIV.EXE` na CivFanatics](https://forums.civfanatics.com/threads/civ-dos-version-differences.147869/) 302 982 bajty mają łatki DOS **474.03 i 474.04** (474.01 i 474.05 nie działają; teksty w grze w każdej łatce podają 474.01). Civilization 1 nie jest już sprzedawana w sklepach cyfrowych; kopie gry DOS znajdziesz w archiwach internetowych: [wyszukaj w Google "CIVILIZATION.zip Civilization 1991 DOS archive.org"](https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org). Kopie się różnią, więc jeśli rozmiar się nie zgadza, spróbuj innej. Rozmiar sprawdzisz poleceniem `(Get-Item CIV.EXE).Length` (PowerShell), `stat -c %s CIV.EXE` (Linux) lub `stat -f %z CIV.EXE` (macOS). Więcej na [stronie FAQ](https://civ1.davit.com.pl/pl/faq/#where-to-get).
 
 **Gra kończy się błędem „Source array was not long enough”.**
 Twój `CIV.EXE` to inne wydanie. Kopie z różnych stron to często różne wydania, więc inne źródło pomoże tylko wtedy, gdy jego `CIV.EXE` ma rozmiar i SHA-256 podane wyżej. Od wersji 1.9.0 gra zamiast awarii pokazuje tę informację.
@@ -160,7 +160,7 @@ W folderze `CIVILIZATION` muszą być sterowniki dźwięku `ASOUND.CVL`, `ISOUND
 **Czy mogę używać starych zapisów gry?**
 Tak. Zapisy to oryginalne pliki `CIVIL0.SVE` – `CIVIL19.SVE`, a gra DOS nadal je wczyta.
 
-Więcej odpowiedzi: **[strona FAQ](https://davit-futures.github.io/Civ_1_5_Remastered/pl/faq/)**.
+Więcej odpowiedzi: **[strona FAQ](https://civ1.davit.com.pl/pl/faq/)**.
 
 ## Nota prawna
 

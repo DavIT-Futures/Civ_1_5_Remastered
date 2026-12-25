@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://davit-futures.github.io',
-  base: '/Civ_1_5_Remastered',
+  site: 'https://civ1.davit.com.pl',
   trailingSlash: 'always',
 });
