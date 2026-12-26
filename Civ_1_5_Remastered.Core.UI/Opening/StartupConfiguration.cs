@@ -17,6 +17,9 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 		private const int ScreenWidth = 640;
 		private const int ScreenHeight = 400;
 
+		// The nine sound options barely fit above the bottom edge, so they are drawn this many pixels higher.
+		private const int SoundOptionsLift = 10;
+
 		public StartupConfiguration(IGameEngine owner)
 			: base(owner)
 		{
@@ -85,30 +88,39 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 			ClassicRomTypeface.RenderCharacter(screen.PictureStorage, screen.Pitch, 0x2e, 79, 14, YellowColorIndex, null);
 
 			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "Select sound mode:    ", 27, 14, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "1) No sounds please", 27, 16, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "2) IBM sounds", 27, 17, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "3) Tandy sounds", 27, 18, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "4) AdLib/Sound Blaster", 27, 19, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "best -> 5) Roland MT-32 MIDI board", 19, 20, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "6) Custom sound driver", 27, 21, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "best -> 7) AdLib (Fast 486 / YM262 fix)", 19, 22, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "best -> 8) General MIDI music (.mid files)", 19, 23, YellowColorIndex, null);
-			ClassicRomTypeface.RenderText(screen.PictureStorage, screen.Pitch, "best -> 9) SoundFont stereo music (GeneralUser GS)", 19, 24, YellowColorIndex, null);
-
-			var mouseMapping = new Dictionary<int, char>
+			string[] soundOptions = new string[]
 			{
-				{ 16, '1' },
-				{ 17, '2' },
-				{ 18, '3' },
-				{ 19, '4' },
-				{ 20, '5' },
-				{ 21, '6' },
-				{ 22, '7' },
-				{ 23, '8' },
-				{ 24, '9' },
+				"1) No sounds please",
+				"2) IBM sounds",
+				"3) Tandy sounds",
+				"4) AdLib/Sound Blaster",
+				"5) Roland MT-32 MIDI board",
+				"6) Custom sound driver",
+				"7) AdLib (Fast 486 / YM262 fix)",
+				"8) General MIDI music (.mid files)",
+				"9) SoundFont stereo music (GeneralUser GS)",
 			};
 
-			char selectedChoice = AwaitChoice(owner, screen, 49, 14, "123456789", mouseMapping);
+			const string RecommendedMarker = "best optimum -> ";
+			const char RecommendedChoice = '9';
+
+			var mouseMapping = new Dictionary<int, char>();
+			for (int index = 0; index < soundOptions.Length; index++)
+			{
+				int pixelRow = ((16 + index) * 16) - SoundOptionsLift;
+				string optionText = soundOptions[index];
+				int column = 27;
+				if (optionText[0] == RecommendedChoice)
+				{
+					optionText = RecommendedMarker + optionText;
+					column -= RecommendedMarker.Length;
+				}
+
+				ClassicRomTypeface.RenderTextAtPixelRow(screen.PictureStorage, screen.Pitch, optionText, column, pixelRow, YellowColorIndex, null);
+				mouseMapping[16 + index] = (char)('1' + index);
+			}
+
+			char selectedChoice = AwaitChoice(owner, screen, 49, 14, "123456789", mouseMapping, SoundOptionsLift);
 
 			ClassicRomTypeface.RenderCharacter(screen.PictureStorage, screen.Pitch, (byte)selectedChoice, 49, 14, YellowColorIndex, BackgroundColorIndex);
 			screen.Edited = true;
@@ -187,7 +199,8 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 			int cursorColumn,
 			int cursorRow,
 			string allowedCharacters,
-			Dictionary<int, char> rowToChoiceMap)
+			Dictionary<int, char> rowToChoiceMap,
+			int pixelLift = 0)
 		{
 			char selectedChoice = '\0';
 			bool cursorVisible = true;
@@ -235,7 +248,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 					if ((pointerClicks & 1) != 0)
 					{
 						Point pointerSite = owner.VideoCard.DisplayPointerSite;
-						int clickedRow = pointerSite.Y / 16;
+						int clickedRow = (pointerSite.Y + pixelLift) / 16;
 						if (rowToChoiceMap.TryGetValue(clickedRow, out char mouseChoice))
 						{
 							selectedChoice = mouseChoice;

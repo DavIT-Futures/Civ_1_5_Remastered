@@ -15,9 +15,13 @@ namespace Civ_1_5_Remastered.Imaging.Typefaces
 
 		public static void RenderCharacter(byte[] storage, int pitch, byte characterCode, int column, int row, byte foregroundHue, byte? backgroundHue)
 		{
+			RenderCharacterAtPixelRow(storage, pitch, characterCode, column, row * CharacterAltitude, foregroundHue, backgroundHue);
+		}
+
+		public static void RenderCharacterAtPixelRow(byte[] storage, int pitch, byte characterCode, int column, int screenVertical, byte foregroundHue, byte? backgroundHue)
+		{
 			int glyphOffset = characterCode * CharacterAltitude;
 			int screenHorizontal = column * CharacterBreadth;
-			int screenVertical = row * CharacterAltitude;
 
 			for (int glyphRow = 0; glyphRow < CharacterAltitude; glyphRow++)
 			{
@@ -43,6 +47,14 @@ namespace Civ_1_5_Remastered.Imaging.Typefaces
 			for (int index = 0; index < text.Length; index++)
 			{
 				RenderCharacter(storage, pitch, (byte)text[index], column + index, row, foregroundHue, backgroundHue);
+			}
+		}
+
+		public static void RenderTextAtPixelRow(byte[] storage, int pitch, string text, int column, int screenVertical, byte foregroundHue, byte? backgroundHue)
+		{
+			for (int index = 0; index < text.Length; index++)
+			{
+				RenderCharacterAtPixelRow(storage, pitch, (byte)text[index], column + index, screenVertical, foregroundHue, backgroundHue);
 			}
 		}
 
