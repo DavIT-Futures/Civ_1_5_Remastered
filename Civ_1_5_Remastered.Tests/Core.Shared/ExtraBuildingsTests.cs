@@ -38,8 +38,8 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 			GameTables tables = new GameTables(null!);
 
 			Assert.Equal("Military Academy", tables.BuildingName(BuildingKinds.MilitaryAcademy));
-			Assert.Equal(12, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Price));
-			Assert.Equal(2, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Upkeep));
+			Assert.Equal(16, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Price));
+			Assert.Equal(5, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Upkeep));
 			Assert.Equal(Metallurgy, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Technology));
 			Assert.True(BuildingKinds.IsImprovement(BuildingKinds.MilitaryAcademy));
 			Assert.True(BuildingKinds.IsExtra(BuildingKinds.MilitaryAcademy));

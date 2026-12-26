@@ -34,7 +34,7 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 				civilopediaPicture: ExtraBuildingPictures.StockadeCivilopedia),
 
 			// Military Academy: an officers' school of the Metallurgy age (the age of the Cannon); its units start as elite.
-			new Building("Military Academy", standIn: BuildingKinds.Barracks, price: 12, upkeep: 2, technology: Metallurgy,
+			new Building("Military Academy", standIn: BuildingKinds.Barracks, price: 16, upkeep: 5, technology: Metallurgy,
 				history: "A MILITARY ACADEMY trains officers in a profession that cast cannon had made a science. Gunners needed " +
 					"mathematics, engineers needed fortification, and armies needed leaders who could read a map and drill a " +
 					"regiment. Schools of artillery and engineering rose in the seventeenth and eighteenth centuries, and the " +
