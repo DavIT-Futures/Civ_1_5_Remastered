@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Civ_1_5_Remastered.Core.Game.Units
 {
 	public partial class UnitRoster
@@ -19,22 +21,41 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 				return UnitUpgradeRules.NoSuccessor;
 			}
 
-			short horizontalLocation = this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Horizontal);
-			short verticalLocation = this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Vertical);
-
-			if ((this.Owner.MapOperations.ObtainTileImprovements(horizontalLocation, verticalLocation) & CityImprovement) == 0)
-			{
-				return UnitUpgradeRules.NoSuccessor;
-			}
-
-			ushort townIndex = this.Owner.MapOperations.FindCityAtTile(horizontalLocation, verticalLocation);
-
-			if (!WonderCityRules.ReadsCity((short)townIndex) || this.Owner.World.Towns[townIndex].ParticipantIndex != participantIndex)
+			if (UpgradeCityDistance(participantIndex, troopIndex) == UnitUpgradeRules.OutOfReach)
 			{
 				return UnitUpgradeRules.NoSuccessor;
 			}
 
 			return successor;
+		}
+
+		/// <summary>Tiles from the unit to the nearest own city (0 = in it), or OutOfReach beyond three tiles.</summary>
+		public int UpgradeCityDistance(short participantIndex, short troopIndex)
+		{
+			short horizontalLocation = this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Horizontal);
+			short verticalLocation = this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Vertical);
+
+			if ((this.Owner.MapOperations.ObtainTileImprovements(horizontalLocation, verticalLocation) & CityImprovement) != 0)
+			{
+				ushort townIndex = this.Owner.MapOperations.FindCityAtTile(horizontalLocation, verticalLocation);
+
+				if (WonderCityRules.ReadsCity((short)townIndex) && this.Owner.World.Towns[townIndex].ParticipantIndex == participantIndex)
+				{
+					return 0;
+				}
+			}
+
+			List<(int Horizontal, int Vertical)> ownCities = new List<(int Horizontal, int Vertical)>();
+
+			foreach (City town in this.Owner.World.Towns)
+			{
+				if (town.ConditionMarker != 0xff && town.ParticipantIndex == participantIndex)
+				{
+					ownCities.Add((town.Place.X, town.Place.Y));
+				}
+			}
+
+			return UnitUpgradeRules.CityDistance(horizontalLocation, verticalLocation, ownCities);
 		}
 
 		public short UpgradeCost(short participantIndex, short troopIndex)
@@ -48,7 +69,8 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 
 			byte kind = this.troops.Pull(participantIndex, troopIndex, UnitMemory.Kind);
 
-			return (short)UnitUpgradeRules.Cost(Tables.UnitShieldPrice(kind), Tables.UnitShieldPrice(successor));
+			return (short)UnitUpgradeRules.Cost(Tables.UnitShieldPrice(kind), Tables.UnitShieldPrice(successor),
+				UpgradeCityDistance(participantIndex, troopIndex));
 		}
 
 		public bool UpgradeUnit(short participantIndex, short troopIndex)

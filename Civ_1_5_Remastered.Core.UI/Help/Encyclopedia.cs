@@ -1079,6 +1079,11 @@ namespace Civ_1_5_Remastered.Core.UI.Help
 				cursorVertical = (short)(cursorVertical + 8);
 
 				this.Owner.TextPainter.DrawTextToPrimaryScreen($"for ${cost} in a city.", 100, cursorVertical, Hues.LightBlue);
+				cursorVertical = (short)(cursorVertical + 8);
+
+				this.Owner.TextPainter.DrawTextToPrimaryScreen(
+					$"Up to {UnitUpgradeRules.MaximumCityDistance} tiles away: +{UnitUpgradeRules.SurchargePercentPerTile}% a tile.",
+					100, cursorVertical, Hues.LightBlue);
 			}
 		}
 

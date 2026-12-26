@@ -42,6 +42,26 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		public void CostOfTheMissingShields(int formerShields, int successorShields, int cost) => Assert.Equal(cost, UnitUpgradeRules.Cost(formerShields, successorShields));
 
 		[Theory]
+		[InlineData(0, 60)]
+		[InlineData(1, 72)]
+		[InlineData(2, 84)]
+		[InlineData(3, 96)]
+		public void EveryTileFromTheCityCostsMore(int cityDistance, int cost) => Assert.Equal(cost, UnitUpgradeRules.Cost(20, 40, cityDistance));
+
+		[Theory]
+		[InlineData(10, 10, 0)]
+		[InlineData(12, 9, 2)]
+		[InlineData(13, 13, 3)]
+		[InlineData(14, 10, UnitUpgradeRules.OutOfReach)]
+		[InlineData(10, 6, UnitUpgradeRules.OutOfReach)]
+		public void NearestOwnCityWithinThreeTiles(int horizontal, int vertical, int distance) =>
+			Assert.Equal(distance, UnitUpgradeRules.CityDistance(horizontal, vertical, new[] { (10, 10), (40, 30) }));
+
+		[Fact]
+		public void TheMapWrapsEastToWest() =>
+			Assert.Equal(2, UnitUpgradeRules.CityDistance(78, 20, new[] { (0, 20) }));
+
+		[Theory]
 		[InlineData(UnitKinds.Phalanx, UnitKinds.Pikemen, UnitKinds.Pikemen)]
 		[InlineData(UnitKinds.Phalanx, UnitKinds.Musketeers, UnitKinds.Musketeers)]
 		[InlineData(1, UnitKinds.Musketeers, UnitKinds.Musketeers)]

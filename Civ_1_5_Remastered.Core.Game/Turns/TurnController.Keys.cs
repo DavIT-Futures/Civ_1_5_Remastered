@@ -222,7 +222,8 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 						"     T talks to a ruler (embassy)\n" +
 						"a    Automate Settlers (5 modes,\n" +
 						"     all cities or one city)\n" +
-						"e    Upgrade unit (costs gold)\n" +
+						"e    Upgrade unit for gold, up to\n" +
+						"     3 tiles from a city\n" +
 						"Q    City screen: production queue\n" +
 						"     (also the QUE button)\n" +
 						"F11  Full screen on/off\n" +
