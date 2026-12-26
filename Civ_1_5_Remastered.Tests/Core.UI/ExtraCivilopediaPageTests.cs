@@ -19,6 +19,7 @@ namespace Civ_1_5_Remastered.Tests.Core.UI
 		[Theory]
 		[InlineData(UnitKinds.Pikemen, Units)]
 		[InlineData(BuildingKinds.Stockade, Improvements)]
+		[InlineData(BuildingKinds.MilitaryAcademy, Improvements)]
 		public async Task TheHistoryComesFirstThenThePageWithTheStrengths(ushort entry, ushort part)
 		{
 			if (GameFiles.Folder == null || GameFiles.Find("*.SVE").FirstOrDefault() is not string save)

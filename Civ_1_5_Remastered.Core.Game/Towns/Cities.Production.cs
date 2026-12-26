@@ -68,6 +68,16 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				this.troops.Assign(owner, troopIndex, UnitMemory.Status, (byte)(this.troops.Pull(owner, troopIndex, UnitMemory.Status) | 0x20));
 			}
 
+			// A Military Academy (remastered): a military unit starts as an elite unit, with full elite hit points.
+			if (town.Has(CityStructure.MilitaryAcademy) && this.round.NewUnit != 0xffff &&
+				Tables.UnitKindWord(town.PresentMakingIndex, UnitKindTable.AssaultPower) != 0)
+			{
+				short troopIndex = (short)this.round.NewUnit;
+				this.troops.Assign(owner, troopIndex, UnitMemory.Status,
+					(byte)(this.troops.Pull(owner, troopIndex, UnitMemory.Status) | (byte)UnitStatus.Veteran));
+				this.Owner.World.Vitals.Assign(owner, troopIndex, town.PresentMakingIndex, 0, true);
+			}
+
 			if (this.round.NewUnit == 0xffff)
 			{
 				return ProductionStep.UnitBuilt;

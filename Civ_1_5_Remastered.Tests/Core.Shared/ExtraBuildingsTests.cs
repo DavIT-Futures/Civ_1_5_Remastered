@@ -7,6 +7,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 	public class ExtraBuildingsTests
 	{
 		private const int IronWorking = 0x12;
+		private const int Metallurgy = 0x30;
 
 		[Fact]
 		public void TheStockadeCostsSixtyShieldsAndOneGold()
@@ -31,11 +32,28 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 			Assert.Equal(BuildingKinds.Count, BuildingKinds.Stockade + ExtraBuildings.Count);
 		}
 
+		[Fact]
+		public void TheMilitaryAcademyComesWithMetallurgyLikeTheCannon()
+		{
+			GameTables tables = new GameTables(null!);
+
+			Assert.Equal("Military Academy", tables.BuildingName(BuildingKinds.MilitaryAcademy));
+			Assert.Equal(12, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Price));
+			Assert.Equal(2, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Upkeep));
+			Assert.Equal(Metallurgy, tables.BuildingWord(BuildingKinds.MilitaryAcademy, BuildingTable.Technology));
+			Assert.True(BuildingKinds.IsImprovement(BuildingKinds.MilitaryAcademy));
+			Assert.True(BuildingKinds.IsExtra(BuildingKinds.MilitaryAcademy));
+			Assert.False(WonderRules.IsWonder(BuildingKinds.MilitaryAcademy));
+			Assert.Equal(BuildingKinds.Barracks, ExtraBuildings.StandIn(BuildingKinds.MilitaryAcademy));
+			Assert.Equal((int)CityStructure.MilitaryAcademy, BuildingKinds.StructureBit(BuildingKinds.MilitaryAcademy));
+		}
+
 		[Theory]
 		[InlineData(1, 0)]
 		[InlineData(BuildingKinds.CityWalls, 7)]
 		[InlineData(BuildingKinds.OriginalImprovements, 23)]
 		[InlineData(BuildingKinds.Stockade, 24)]
+		[InlineData(BuildingKinds.MilitaryAcademy, 25)]
 		public void EveryImprovementHasItsCityBit(int building, int bit)
 		{
 			Assert.Equal(bit, BuildingKinds.StructureBit(building));
@@ -46,7 +64,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 		public void TheStockadeLivesOnAFreeCityBit()
 		{
 			Assert.Equal((int)CityStructure.Stockade, BuildingKinds.StructureBit(BuildingKinds.Stockade));
-			Assert.Equal(25, BuildingKinds.StructureBits);
+			Assert.Equal(26, BuildingKinds.StructureBits);
 
 			City town = new City();
 			town.Add(CityStructure.Stockade);
@@ -59,8 +77,10 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 		{
 			IReadOnlyList<int> order = BuildingKinds.ImprovementsInListOrder;
 
-			Assert.Equal(Enumerable.Range(1, BuildingKinds.OriginalImprovements).Append(BuildingKinds.Stockade), order.OrderBy(building => building));
+			Assert.Equal(Enumerable.Range(1, BuildingKinds.OriginalImprovements).Append(BuildingKinds.Stockade).Append(BuildingKinds.MilitaryAcademy),
+				order.OrderBy(building => building));
 			Assert.Equal(BuildingKinds.CityWalls, order[order.ToList().IndexOf(BuildingKinds.Stockade) + 1]);
+			Assert.Equal(BuildingKinds.MilitaryAcademy, order[order.ToList().IndexOf(BuildingKinds.Barracks) + 1]);
 			Assert.Equal(order.Select(BuildingKinds.StructureBit), BuildingKinds.StructureBitsInListOrder);
 		}
 
@@ -76,12 +96,18 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 			Assert.InRange(ExtraBuildings.CivilopediaNote(BuildingKinds.Stockade).Length, 1, 120);
 			Assert.Contains("+100%", ExtraBuildings.Effect(BuildingKinds.Stockade));
 			Assert.Contains("Stockade", ExtraBuildings.Advice(BuildingKinds.Stockade));
+			Assert.Contains("MILITARY ACADEMY", ExtraBuildings.CivilopediaHistory(BuildingKinds.MilitaryAcademy));
+			Assert.Contains("ELITE", ExtraBuildings.CivilopediaNote(BuildingKinds.MilitaryAcademy));
+			Assert.InRange(ExtraBuildings.CivilopediaNote(BuildingKinds.MilitaryAcademy).Length, 1, 120);
+			Assert.Contains("Elite", ExtraBuildings.Effect(BuildingKinds.MilitaryAcademy));
 		}
 
-		[Fact]
-		public void TheIconUsesTheColoursOfTheCityScreen()
+		[Theory]
+		[InlineData(BuildingKinds.Stockade)]
+		[InlineData(BuildingKinds.MilitaryAcademy)]
+		public void TheIconUsesTheColoursOfTheCityScreen(int building)
 		{
-			string[] icon = ExtraBuildings.Icon(BuildingKinds.Stockade);
+			string[] icon = ExtraBuildings.Icon(building);
 
 			Assert.Equal(ExtraBuildingPictures.IconAltitude, icon.Length);
 			Assert.All(icon, row => Assert.Equal(ExtraBuildingPictures.IconBreadth * 2, row.Length));
@@ -96,10 +122,12 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 			}
 		}
 
-		[Fact]
-		public void TheCivilopediaPictureKeepsToTheColoursOfThePictures()
+		[Theory]
+		[InlineData(BuildingKinds.Stockade)]
+		[InlineData(BuildingKinds.MilitaryAcademy)]
+		public void TheCivilopediaPictureKeepsToTheColoursOfThePictures(int building)
 		{
-			string[] picture = ExtraBuildings.CivilopediaPicture(BuildingKinds.Stockade);
+			string[] picture = ExtraBuildings.CivilopediaPicture(building);
 			int drawn = 0;
 
 			Assert.Equal(ExtraBuildingPictures.CivilopediaBreadth, picture.Length);

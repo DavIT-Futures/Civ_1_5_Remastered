@@ -581,6 +581,15 @@ namespace Civ_1_5_Remastered.Core.Game.Research
 					FrameWord(DefensiveImprovementLocal, 1);
 					break;
 
+				case 27 + BuildingKinds.MilitaryAcademy:
+					// Elite units pay in a productive city that makes many of them; a small one does without.
+					if (food >= 8)
+					{
+						Score = (short)-(CentralProcessor.SignedQuotient(food, 4) - 0xd);
+					}
+
+					break;
+
 				case 36:
 					{
 						short room = CentralProcessor.SignedQuotient((short)FrameWord(HappyRoomLocal), 2);
@@ -655,7 +664,7 @@ namespace Civ_1_5_Remastered.Core.Game.Research
 				Score = CentralProcessor.SignedQuotient((short)(3 * Score), character);
 			}
 
-			if (town.Has(CityStructure.Barracks))
+			if (town.Has(CityStructure.Barracks) || town.Has(CityStructure.MilitaryAcademy))
 			{
 				Score += CentralProcessor.SignedQuotient(Score, 4);
 			}

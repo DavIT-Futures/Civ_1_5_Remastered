@@ -16,6 +16,8 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 	{
 		public const int IronWorking = 0x12;
 
+		public const int Metallurgy = 0x30;
+
 		private static readonly Building[] Buildings =
 		{
 			// Stockade: a wooden wall of the Iron Working age, half the price and half the strength of City Walls.
@@ -30,6 +32,20 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 				advice: "We should build a Stockade\nto protect our city.",
 				icon: ExtraBuildingPictures.StockadeIcon,
 				civilopediaPicture: ExtraBuildingPictures.StockadeCivilopedia),
+
+			// Military Academy: an officers' school of the Metallurgy age (the age of the Cannon); its units start as elite.
+			new Building("Military Academy", standIn: BuildingKinds.Barracks, price: 12, upkeep: 2, technology: Metallurgy,
+				history: "A MILITARY ACADEMY trains officers in a profession that cast cannon had made a science. Gunners needed " +
+					"mathematics, engineers needed fortification, and armies needed leaders who could read a map and drill a " +
+					"regiment. Schools of artillery and engineering rose in the seventeenth and eighteenth centuries, and the " +
+					"academies of Woolwich, Saint-Cyr and West Point turned out officers whose units fought with the confidence " +
+					"of veterans from their first battle.",
+				note: "Military units built in the city start as ELITE units: 5 hit points and two second chances in each " +
+					"battle.",
+				effect: "Effect: new units are Elite.",
+				advice: "We should build a Military\nAcademy to train elite units.",
+				icon: ExtraBuildingPictures.MilitaryAcademyIcon,
+				civilopediaPicture: ExtraBuildingPictures.MilitaryAcademyCivilopedia),
 		};
 
 		public static int Count => Buildings.Length;

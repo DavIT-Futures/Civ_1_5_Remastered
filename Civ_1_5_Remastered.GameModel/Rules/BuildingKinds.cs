@@ -13,6 +13,8 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		/// <summary>Improvements of the original game: numbers 1 to 24, city bits 0 to 23.</summary>
 		public const int OriginalImprovements = 0x18;
 
+		public const int Barracks = 1;
+
 		public const int CityWalls = 8;
 
 		public const int FirstWonder = 0x19;
@@ -22,8 +24,11 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		/// <summary>The first extra improvement of the remaster.</summary>
 		public const int Stockade = 0x2e;
 
+		/// <summary>The second extra improvement: units made in its city start as elite units.</summary>
+		public const int MilitaryAcademy = 0x2f;
+
 		/// <summary>Numbers below this one are buildings, extra improvements included.</summary>
-		public const int Count = 0x2f;
+		public const int Count = 0x30;
 
 		/// <summary>The city bit of the first extra improvement (the original improvements use 0 to 23).</summary>
 		public const int FirstExtraBit = 0x18;
@@ -46,7 +51,9 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 		/// <summary>Every improvement in the order lists show them: an extra improvement next to the one it relates to.</summary>
 		public static IReadOnlyList<int> ImprovementsInListOrder { get; } =
-			Enumerable.Range(1, CityWalls - 1).Append(Stockade).Concat(Enumerable.Range(CityWalls, OriginalImprovements - CityWalls + 1)).ToArray();
+			Enumerable.Range(Barracks, 1).Append(MilitaryAcademy)
+				.Concat(Enumerable.Range(Barracks + 1, CityWalls - Barracks - 1)).Append(Stockade)
+				.Concat(Enumerable.Range(CityWalls, OriginalImprovements - CityWalls + 1)).ToArray();
 
 		/// <summary>The city bits of <see cref="ImprovementsInListOrder"/>.</summary>
 		public static IReadOnlyList<int> StructureBitsInListOrder { get; } = ImprovementsInListOrder.Select(StructureBit).ToArray();

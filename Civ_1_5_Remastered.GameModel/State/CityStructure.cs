@@ -26,5 +26,8 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 		/// <summary>The remaster's Stockade (improvement 46, see Rules.BuildingKinds), on the first free city bit.</summary>
 		Stockade = 24,
+
+		/// <summary>The remaster's Military Academy (improvement 47), on the next free city bit.</summary>
+		MilitaryAcademy = 25,
 	}
 }
