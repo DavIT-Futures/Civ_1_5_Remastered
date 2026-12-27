@@ -342,7 +342,9 @@ namespace Civ_1_5_Remastered.Machine.Library
 					}
 				}
 
-				if (character != -1 && answer.Length > 0)
+				// Like fgets: an empty line is still a line, only the end of the file ends the reading. Treating an empty line
+				// as the end stopped the search of king.txt at its first blank line, so advisor texts such as *UMAX came out empty.
+				if (character != -1 || answer.Length > 0)
 				{
 					line = answer.ToString();
 					tallyShort = 1;

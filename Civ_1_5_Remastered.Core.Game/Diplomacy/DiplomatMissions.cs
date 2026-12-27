@@ -123,6 +123,23 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 					price = CentralProcessor.SignedQuotient(price, 2);
 				}
 
+				if (!HasFreeTroopSlot(firstParticipantIndex))
+				{
+					// The buyer is at the unit limit: the bribed unit could not be created, yet the original removed the
+					// enemy unit and took the gold anyway. Say why instead, and leave both unit and gold where they are.
+					if (firstParticipantIndex == humanIndex)
+					{
+						Screen.DialogStyle = 0x3;
+						this.Owner.Words.Clear();
+
+						this.Owner.BlockText.ShowTextDialog(GameTexts.TopicUnitMaximum);
+
+						this.Owner.TurnHooks.ShowDialog(TextBuffer.Address, 80, 64);
+					}
+
+					return;
+				}
+
 				if (firstParticipantIndex == humanIndex || this.Owner.World.Participants[firstParticipantIndex].Gold / 2 >= price)
 				{
 					OfferBribe(participantIndex, troopIndex, firstParticipantIndex, price);
@@ -524,6 +541,22 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 			this.Owner.UnitOperations.DestroyUnit(participantIndex, troopIndex);
 
 			this.Owner.TurnHooks.DrawStatusBar();
+		}
+
+		private bool HasFreeTroopSlot(short participantIndex)
+		{
+			UnitMemory troops = new UnitMemory(this.Processor);
+
+			// Same slots CreateUnit looks through: the last one is never handed out.
+			for (short index = 0; index < UnitMemory.TroopTally - 1; index++)
+			{
+				if (troops.Pull(participantIndex, index, UnitMemory.Kind) == 0xff)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private void OfferBribe(short participantIndex, short troopIndex, short firstParticipantIndex, short price)

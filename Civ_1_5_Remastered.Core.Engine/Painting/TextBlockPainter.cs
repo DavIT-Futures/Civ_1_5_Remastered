@@ -275,11 +275,11 @@ namespace Civ_1_5_Remastered.Core.Engine.Painting
 
 					this.Owner.Words.Append(" ");
 
-					this.Owner.Runtime.ScanStreamLine((short)handle, out line);
+					scanned = (ushort)this.Owner.Runtime.ScanStreamLine((short)handle, out line);
 
 					lines++;
 				}
-				while (!line.StartsWith('*'));
+				while (!line.StartsWith('*') && scanned != 0xffff);
 
 				this.Owner.Words.Set(this.Owner.Words.ToString().TrimEnd(new char[] { ' ', '^' }));
 			}
@@ -290,7 +290,7 @@ namespace Civ_1_5_Remastered.Core.Engine.Painting
 			{
 				handle = (ushort)this.Owner.Runtime.OpenStream(documentName.Read(this.Processor), "r+b");
 
-				this.Owner.Runtime.SeekStream((short)handle, ((int)(short)hash >> (5 + hash)) << 1, 0);
+				this.Owner.Runtime.SeekStream((short)handle, (((int)(short)hash >> 5) + hash) << 1, 0);
 
 				this.Owner.Runtime.WriteStreamWord(entry, (short)handle);
 
