@@ -26,6 +26,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 			ComputerExpansionSimulation.Expansion = Environment.GetEnvironmentVariable("CIV_SIMULATE_ORIGINAL") == null;
 			ComputerExpansionSimulation.Workers = Environment.GetEnvironmentVariable("CIV_SIMULATE_NO_WORKERS") == null;
 			ComputerExpansionSimulation.Sieges = Environment.GetEnvironmentVariable("CIV_SIMULATE_NO_SIEGES") == null;
+			ComputerExpansionSimulation.Exploration = Environment.GetEnvironmentVariable("CIV_SIMULATE_NO_EXPLORATION") == null;
 
 			await Task.Run(() =>
 			{
@@ -52,6 +53,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 
 					this.output.WriteLine($"round {simulation.Engine.World.RoundTally} cities {string.Join(",", simulation.CitiesPerCivilization())} ({watch.ElapsedMilliseconds} ms)");
 					this.output.WriteLine($"  settlers/irrigated/mined/roads {simulation.ImprovementsPerCivilization()}");
+					this.output.WriteLine($"  sails/landmasses/seen {simulation.ExplorationPerCivilization()}");
 					this.output.WriteLine($"  siege orders none/advance/hold/assault/raid {string.Join(",", ComputerExpansionSimulation.SiegeOrders)}");
 
 					if (Environment.GetEnvironmentVariable("CIV_SIMULATE_DIAGNOSE") != null)
@@ -64,6 +66,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 			ComputerExpansionSimulation.Expansion = true;
 			ComputerExpansionSimulation.Workers = true;
 			ComputerExpansionSimulation.Sieges = true;
+			ComputerExpansionSimulation.Exploration = true;
 		}
 	}
 }

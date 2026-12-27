@@ -41,6 +41,14 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				return inside == null ? null : Travel(participantIndex, troopIndex, inside.Value);
 			}
 
+			// One settler sails with the scout ship to a new world it has discovered.
+			ushort? voyage = PlanNewWorldSettler(participantIndex, troopIndex, here);
+
+			if (voyage != null)
+			{
+				return voyage;
+			}
+
 			Point? site = ComputerExpansion.SiteFrom(this.Owner, this.troops, participantIndex, troopIndex, here);
 
 			if (site == here)

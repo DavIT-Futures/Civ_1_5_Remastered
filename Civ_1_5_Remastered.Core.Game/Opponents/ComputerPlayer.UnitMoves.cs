@@ -41,6 +41,13 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 			SurveyComputerUnit(participantIndex, troopIndex);
 
+			ushort? scoutAnswer = DirectScoutShip(participantIndex, troopIndex);
+
+			if (scoutAnswer != null)
+			{
+				return scoutAnswer.Value;
+			}
+
 			ushort? colonyAnswer = DirectColonyShip(participantIndex, troopIndex);
 
 			if (colonyAnswer != null)

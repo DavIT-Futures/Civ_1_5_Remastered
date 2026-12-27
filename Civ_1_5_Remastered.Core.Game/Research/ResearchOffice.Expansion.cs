@@ -3,6 +3,60 @@ namespace Civ_1_5_Remastered.Core.Game.Research
 	public partial class ResearchOffice
 	{
 		/// <summary>
+		/// Remastered sea exploration of the computer (every level, see <see cref="ComputerExploration"/>): a coastal
+		/// city with a defender builds a Sail as the scout when the civilization has none and the sea around still
+		/// hides unseen land; the harbour of a voyage to a new world builds the settler when none can go.
+		/// </summary>
+		/// <returns>The unit to build, or <c>null</c> to keep the other choices.</returns>
+		private ushort? ChooseExplorationProduction(short participantIndex, short townIndex)
+		{
+			if (!ComputerExploration.Explores(this.Owner, participantIndex))
+			{
+				return null;
+			}
+
+			Player player = this.Owner.World.Participants[participantIndex];
+			City town = this.Owner.World.Towns[townIndex];
+
+			if ((town.ConditionMarker & 2) == 0 || !ComputerExpansion.HasDefender(this.Owner, this.troops, participantIndex, town.Place))
+			{
+				return null;
+			}
+
+			int scouts = player.LiveTroops[ComputerExploration.ScoutKind] + player.TroopsInsideMaking[ComputerExploration.ScoutKind];
+
+			if (town.PresentMakingIndex == ComputerExploration.ScoutKind)
+			{
+				scouts--;
+			}
+
+			if (scouts <= 0)
+			{
+				return ComputerExploration.MayBuildScout(this.Owner, participantIndex) &&
+					ComputerExploration.SeaUnexplored(this.Owner, participantIndex, town.Place)
+						? (ushort)ComputerExploration.ScoutKind
+						: null;
+			}
+
+			NewWorldVoyage? voyage = ComputerExploration.Voyage(this.Owner, this.troops, participantIndex);
+
+			if (voyage == null || voyage.Value.Harbour != town.Place ||
+				ComputerExploration.VoyageSettler(this.Owner, this.troops, participantIndex, voyage.Value) >= 0)
+			{
+				return null;
+			}
+
+			int making = player.TroopsInsideMaking[ComputerExpansion.SettlersKind] - (town.PresentMakingIndex == ComputerExpansion.SettlersKind ? 1 : 0);
+
+			if (making > 0 || town.TrueExtent < 2 || (short)FrameWord(HappyRoomLocal) < 1)
+			{
+				return null;
+			}
+
+			return ComputerExpansion.SettlersKind;
+		}
+
+		/// <summary>
 		/// Remastered expansion priority of the computer (Prince and up): a city with a defender and spare food builds
 		/// settlers while free city sites remain and the civilization has fewer cities than its target; a harbour on
 		/// a full landmass builds a colony ship when islands are free and no civilian ship is available.

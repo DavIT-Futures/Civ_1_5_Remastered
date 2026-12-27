@@ -141,6 +141,16 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 			}
 		}
 
+		/// <summary>Turns the remastered sea exploration of the computer on or off (it is on by default).</summary>
+		public static bool Exploration
+		{
+			set
+			{
+				ExpansionType().Assembly.GetType("Civ_1_5_Remastered.Core.Game.Opponents.ComputerExploration")!
+					.GetProperty("Enabled", BindingFlags.Static | BindingFlags.Public)!.SetValue(null, value);
+			}
+		}
+
 		/// <summary>How many times each siege order was given since the program started (see SiegeOrder).</summary>
 		public static int[] SiegeOrders => (int[])SiegeType().GetProperty("Orders", BindingFlags.Static | BindingFlags.Public)!.GetValue(null)!;
 
@@ -218,6 +228,49 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 			}
 
 			return cities;
+		}
+
+		/// <summary>
+		/// Per computer civilization: Sails alive, landmasses with its cities and the share of the map it has seen, as
+		/// "civilization:sails/landmasses/seen%".
+		/// </summary>
+		public string ExplorationPerCivilization()
+		{
+			List<string> civilizations = new List<string>();
+
+			for (short participant = 1; participant < 8; participant++)
+			{
+				Player player = this.engine.World.Participants[participant];
+
+				if (player.TownTally == 0)
+				{
+					continue;
+				}
+
+				HashSet<int> landmasses = new HashSet<int>();
+
+				foreach (City town in this.engine.World.Towns)
+				{
+					if (town.ConditionMarker != 0xff && town.ParticipantIndex == participant)
+					{
+						landmasses.Add(this.engine.MapOperations.Chart.Continent(town.Place.X, town.Place.Y));
+					}
+				}
+
+				int seen = 0;
+
+				for (int column = 0; column < 80; column++)
+				{
+					for (int row = 0; row < 50; row++)
+					{
+						seen += ((sbyte)this.engine.World.ChartSight[column, row] & (1 << participant)) != 0 ? 1 : 0;
+					}
+				}
+
+				civilizations.Add($"{participant}:{player.LiveTroops[0x11]}/{landmasses.Count}/{seen * 100 / 4000}%");
+			}
+
+			return string.Join(" ", civilizations);
 		}
 
 		/// <summary>
