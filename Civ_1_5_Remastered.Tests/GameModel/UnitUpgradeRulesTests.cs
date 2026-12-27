@@ -80,5 +80,14 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		[InlineData(60, 30, true)]
 		[InlineData(59, 30, false)]
 		public void ComputerKeepsHalfOfItsGold(int gold, int cost, bool upgrades) => Assert.Equal(upgrades, UnitUpgradeRules.ComputerUpgrades(gold, cost));
+
+		[Fact]
+		public void EmptyCitiesAndNegativeDistanceClamping()
+		{
+			Assert.Equal(UnitUpgradeRules.OutOfReach, UnitUpgradeRules.CityDistance(10, 10, Array.Empty<(int, int)>()));
+			Assert.Equal(UnitUpgradeRules.OutOfReach, UnitUpgradeRules.CityDistance(10, 10, new[] { (14, 14) }));
+			Assert.Equal(UnitUpgradeRules.MinimumCost, UnitUpgradeRules.Cost(60, 20));
+			Assert.Equal(60, UnitUpgradeRules.Cost(20, 40, -2));
+		}
 	}
 }
