@@ -29,7 +29,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 		{
 			using var _ = this.Processor.Journal.Scope($"CarryOutGoto({participantIndex}, {troopIndex})");
 
-			ushort troop = (ushort)((ushort)(0x600 * participantIndex) + (ushort)(0xc * troopIndex));
+			ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 			ushort direction;
 
 			if (participantIndex != this.Owner.World.PersonParticipantIndex || !StepToNearGoal(troop, troopIndex, out direction))
@@ -49,7 +49,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 		{
 			using var _ = this.Processor.Journal.Scope($"ChartRoute({participantIndex}, {troopIndex})");
 
-			ushort troop = (ushort)((ushort)(0x600 * participantIndex) + (ushort)(0xc * troopIndex));
+			ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 			ushort unitHorizontal = this.Troops.PullAt(troop, UnitMemory.Horizontal);
 			ushort unitVertical = this.Troops.PullAt(troop, UnitMemory.Vertical);
 
@@ -149,7 +149,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 		{
 			using var _ = this.Processor.Journal.Scope($"ShiftToward({participantIndex}, {troopIndex}, {costLimit})");
 
-			ushort troop = (ushort)((ushort)(0x600 * participantIndex) + (ushort)(0xc * troopIndex));
+			ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 
 			short unitHorizontal = this.Troops.PullAt(troop, UnitMemory.Horizontal);
 			short unitVertical = this.Troops.PullAt(troop, UnitMemory.Vertical);
@@ -189,15 +189,15 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 			if (Math.Abs(horizontalLocation - firstHorizontalSpot) <= 7 && Math.Abs(verticalLocation - firstVerticalSpot) <= 7)
 			{
-				this.troops.Assign(0, 127, UnitMemory.Horizontal, (byte)((sbyte)horizontalLocation));
-				this.troops.Assign(0, 127, UnitMemory.Vertical, (byte)((sbyte)verticalLocation));
-				this.troops.Assign(0, 127, UnitMemory.Kind, (byte)((marker == 0) ? 1 : 0x10));
+				this.troops.Assign(0, UnitMemory.ScratchTroop, UnitMemory.Horizontal, (byte)((sbyte)horizontalLocation));
+				this.troops.Assign(0, UnitMemory.ScratchTroop, UnitMemory.Vertical, (byte)((sbyte)verticalLocation));
+				this.troops.Assign(0, UnitMemory.ScratchTroop, UnitMemory.Kind, (byte)((marker == 0) ? 1 : 0x10));
 				Search.GoalHorizontal = (ushort)((short)firstHorizontalSpot);
 				Search.GoalVertical = (ushort)((short)firstVerticalSpot);
 
-				ushort direction = ShiftToward(0, 127, costLimit);
+				ushort direction = ShiftToward(0, UnitMemory.ScratchTroop, costLimit);
 
-				this.troops.Assign(0, 127, UnitMemory.Kind, 0xff);
+				this.troops.Assign(0, UnitMemory.ScratchTroop, UnitMemory.Kind, 0xff);
 
 				if (direction == 0xffff)
 				{
@@ -261,7 +261,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 		{
 			direction = 0;
 
-			if (troopIndex >= 128)
+			if (troopIndex >= UnitMemory.TroopTally)
 			{
 				return false;
 			}
@@ -403,8 +403,8 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 		private bool StepToNearGoal(ushort troop, short troopIndex, out ushort direction)
 		{
-			short shiftHorizontal = troopIndex < 128 ? (short)(this.Troops.PullAt(troop, UnitMemory.TravelHorizontal) - this.Troops.PullAt(troop, UnitMemory.Horizontal)) : (short)0;
-			short shiftVertical = troopIndex < 128 ? (short)(this.Troops.PullAt(troop, UnitMemory.TravelVertical) - this.Troops.PullAt(troop, UnitMemory.Vertical)) : (short)0;
+			short shiftHorizontal = troopIndex < UnitMemory.TroopTally ? (short)(this.Troops.PullAt(troop, UnitMemory.TravelHorizontal) - this.Troops.PullAt(troop, UnitMemory.Horizontal)) : (short)0;
+			short shiftVertical = troopIndex < UnitMemory.TroopTally ? (short)(this.Troops.PullAt(troop, UnitMemory.TravelVertical) - this.Troops.PullAt(troop, UnitMemory.Vertical)) : (short)0;
 
 			direction = 0;
 
@@ -416,7 +416,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 			shiftHorizontal = (short)Math.Sign(shiftHorizontal);
 			shiftVertical = (short)Math.Sign(shiftVertical);
 
-			if (troopIndex < 128)
+			if (troopIndex < UnitMemory.TroopTally)
 			{
 				this.Troops.AssignAt(troop, UnitMemory.TravelHorizontal, 0xff);
 			}
@@ -847,7 +847,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 			Search.GotoCost = costLimit;
 
-			ushort kind = (ushort)(0x22 * (sbyte)this.Troops.PullAt((ushort)(0xc * troopIndex) + (ushort)(0x600 * participantIndex), UnitMemory.Kind));
+			ushort kind = (ushort)(0x22 * (sbyte)this.Troops.PullAt(UnitMemory.Offset(participantIndex, troopIndex), UnitMemory.Kind));
 
 			bool sea = Tables.UnitKindWordAt(kind, UnitKindTable.LandGroup) == 2;
 			bool air = Tables.UnitKindWordAt(kind, UnitKindTable.ShiftTally) == 1;
@@ -976,7 +976,7 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 				bool seaTile = this.Owner.MapOperations.ObtainTerrainType(tileHorizontal, nextVertical) == 0xa;
 
-				ushort kind = (ushort)(0x22 * (sbyte)this.Troops.PullAt((ushort)(0xc * troopIndex) + (ushort)(0x600 * participantIndex), UnitMemory.Kind));
+				ushort kind = (ushort)(0x22 * (sbyte)this.Troops.PullAt(UnitMemory.Offset(participantIndex, troopIndex), UnitMemory.Kind));
 
 				if ((Tables.UnitKindWordAt(kind, UnitKindTable.LandGroup) == 2) != seaTile &&
 					(this.Owner.MapOperations.ObtainTileImprovements(tileHorizontal, nextVertical) & 1) == 0)

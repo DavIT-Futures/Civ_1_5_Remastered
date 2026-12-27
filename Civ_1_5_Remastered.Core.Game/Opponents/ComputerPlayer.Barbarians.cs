@@ -9,7 +9,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 			using var _ = this.Processor.Journal.Scope($"ManageBarbarianUnit({participantIndex}, {troopIndex})");
 
 			ushort dataSegment = this.Processor.SegmentData.Word;
-			ushort unitAddress = (ushort)(((ushort)participantIndex * 0x600) + ((ushort)troopIndex * 0xc));
+			ushort unitAddress = UnitMemory.Offset(participantIndex, troopIndex);
 			byte unitVerticalByte = this.Troops.PullAt(unitAddress, UnitMemory.Vertical);
 			if (unitVerticalByte < 0x2 || unitVerticalByte >= 0x30)
 			{
@@ -214,8 +214,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				byte nextInStack = this.Troops.PullAt(unitAddress, UnitMemory.FollowingInStack);
 				if (nextInStack != 0xff && currentTerrain != 0xa)
 				{
-					ushort nextUnitOffset = (ushort)((short)(sbyte)0xc * (short)(sbyte)nextInStack);
-					ushort nextUnitAddress = (ushort)(((ushort)participantIndex * 0x600) + nextUnitOffset);
+					ushort nextUnitAddress = UnitMemory.Offset(participantIndex, nextInStack);
 					if (this.Troops.PullAt(nextUnitAddress, UnitMemory.Kind) != 0x1a)
 					{
 						return 0x20;
@@ -240,7 +239,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 						(sbyte)this.Troops.PullAt(unitAddress, UnitMemory.Vertical));
 					if ((short)Search.FoundDistance <= 3)
 					{
-						ushort nearestUnitAddress = (ushort)(((ushort)participantIndex * 0x600) + (nearestUnit * 0xc));
+						ushort nearestUnitAddress = UnitMemory.Offset(participantIndex, nearestUnit);
 						if (this.Troops.PullAt(nearestUnitAddress, UnitMemory.Kind) != 0x1a)
 						{
 							this.Troops.AssignAt(unitAddress, UnitMemory.TravelHorizontal, this.Troops.PullAt(nearestUnitAddress, UnitMemory.Horizontal));
@@ -345,7 +344,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 								continue;
 							}
 
-							ushort adjacentUnitAddress = (ushort)((adjacentUnitOwner * 0x600) + (unitAtAdjacent * 0xc));
+							ushort adjacentUnitAddress = UnitMemory.Offset(adjacentUnitOwner, unitAtAdjacent);
 							if (this.Troops.PullAt(adjacentUnitAddress, UnitMemory.Kind) != 0x1a)
 							{
 								directionScore = (short)(directionScore + 0x63);

@@ -250,11 +250,11 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 		private void ActivateUnitsInCity()
 		{
 			short owner = (short)CityTurn.Owner;
-			ushort Unit(ushort place) => UnitMemory.Address(owner, UnitOfCityList(place));
+			ushort Unit(ushort place) => UnitMemory.Offset(owner, UnitOfCityList(place));
 
 			this.round.Selected = 0;
 
-			while ((this.Processor.PullByte(this.Processor.SegmentData.Word, Unit(this.round.Selected)) & 0xcf) == 0 &&
+			while ((this.Troops.PullAt(Unit(this.round.Selected), UnitMemory.Status) & 0xcf) == 0 &&
 				(short)this.round.Selected < (short)this.round.UnitsDrawn)
 			{
 				this.round.Selected = (ushort)(this.round.Selected + 1);
@@ -607,16 +607,15 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 
 		private void WakeUnitOfCity(ushort unit)
 		{
-			if ((this.Processor.PullByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Status)) & 9) != 0)
+			if ((this.Troops.PullAt(unit, UnitMemory.Status) & 9) != 0)
 			{
-				sbyte kind = this.Processor.PullSignedByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Kind));
+				sbyte kind = (sbyte)this.Troops.PullAt(unit, UnitMemory.Kind);
 				ushort moves = Tables.UnitKindWord(kind, UnitKindTable.ShiftTally);
-				this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.LeftoverSteps), (byte)(3 * moves));
+				this.Troops.AssignAt(unit, UnitMemory.LeftoverSteps, (byte)(3 * moves));
 			}
 
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Status),
-				(byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Status)) & 0x30));
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.TravelHorizontal), 0xff);
+			this.Troops.AssignAt(unit, UnitMemory.Status, (byte)(this.Troops.PullAt(unit, UnitMemory.Status) & 0x30));
+			this.Troops.AssignAt(unit, UnitMemory.TravelHorizontal, 0xff);
 		}
 
 		private bool ClickUnitOfCity()
@@ -631,7 +630,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			}
 
 			short owner = (short)CityTurn.Owner;
-			WakeUnitOfCity(UnitMemory.Address(owner, UnitOfCityList(this.round.Selected)));
+			WakeUnitOfCity(UnitMemory.Offset(owner, UnitOfCityList(this.round.Selected)));
 
 			RestoreShieldsAndTrade();
 

@@ -33,7 +33,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				this.turn.CursorHorizontal,
 				this.turn.CursorVertical);
 
-			if (this.turn.Troop != 0x80)
+			if (this.turn.Troop != UnitMemory.TroopTally)
 			{
 				this.turn.HumanTookKey = 1;
 			}
@@ -71,7 +71,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 				this.turn.Order = Turn.ChosenOrder;
 
-				return (short)this.turn.Troop < 0x80 ? HumanOrder.MenuOrder : HumanOrder.MenuWithoutUnit;
+				return (short)this.turn.Troop < UnitMemory.TroopTally ? HumanOrder.MenuOrder : HumanOrder.MenuWithoutUnit;
 			}
 
 			if ((short)this.Owner.MenuPointerHorizontal < 0x50)
@@ -87,7 +87,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				{
 					ShowPalace();
 				}
-				else if (this.turn.Troop == 0x80)
+				else if (this.turn.Troop == UnitMemory.TroopTally)
 				{
 					return HumanOrder.EndOfTurn;
 				}
@@ -95,7 +95,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				this.Owner.MenuPointerState = 0;
 			}
 
-			if (this.Owner.MenuPointerState == 2 && (short)this.turn.Troop < 0x80)
+			if (this.Owner.MenuPointerState == 2 && (short)this.turn.Troop < UnitMemory.TroopTally)
 			{
 				TakeHeldClick(participantIndex);
 			}
@@ -201,7 +201,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			if (this.Owner.MenuPointerState == 1)
 			{
-				if (this.turn.MouseCursorSet != 0 && (short)this.turn.Troop < 0x80)
+				if (this.turn.MouseCursorSet != 0 && (short)this.turn.Troop < UnitMemory.TroopTally)
 				{
 					short troopIndex = (short)this.turn.Troop;
 					this.turn.TargetTerrain = this.Owner.MapOperations.ObtainTerrainType(horizontalLocation, verticalLocation);
@@ -273,7 +273,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 						if ((this.troops.Pull(participantIndex, chosen, UnitMemory.Status) & 9) == 0)
 						{
 							this.turn.Troop = this.turn.Result;
-							this.turn.WaitingTroop = (ushort)((this.turn.Result - 1) & 0x7f);
+							this.turn.WaitingTroop = (ushort)UnitMemory.Wrap(this.turn.Result - 1);
 							this.turn.PastWaiting = 0;
 							this.turn.AllMoved = 0;
 							ForgetMarkedTile(participantIndex);
@@ -327,7 +327,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		{
 			short troopIndex = (short)this.turn.Troop;
 
-			if (this.turn.Troop > 127 || this.troops.Pull(participantIndex, troopIndex, UnitMemory.TravelHorizontal) != 0xff)
+			if (this.turn.Troop > UnitMemory.ScratchTroop || this.troops.Pull(participantIndex, troopIndex, UnitMemory.TravelHorizontal) != 0xff)
 			{
 				this.turn.Order = this.Owner.Routing.CarryOutGoto(participantIndex, troopIndex);
 			}
@@ -526,7 +526,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			this.turn.Ordered = 1;
 
 			this.turn.Troop = (ushort)(FindBestGuardian(participantIndex, this.turn.Troop) - 1);
-			this.turn.WaitingTroop = (ushort)(this.turn.Troop & 0x7f);
+			this.turn.WaitingTroop = (ushort)UnitMemory.Wrap((short)this.turn.Troop);
 			this.turn.PastWaiting = 0;
 		}
 
@@ -537,8 +537,8 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				if (this.turn.MarkedTileMode == 0)
 				{
 					this.turn.MarkedTileMode = 0x1;
-					this.turn.CursorHorizontal = this.Troops.PullAt((ushort)((participantIndex * 0x600) + (this.turn.Troop * 0xc)), UnitMemory.Horizontal);
-					this.turn.CursorVertical = this.Troops.PullAt((ushort)((participantIndex * 0x600) + (this.turn.Troop * 0xc)), UnitMemory.Vertical);
+					this.turn.CursorHorizontal = this.Troops.PullAt(UnitMemory.Offset(participantIndex, this.turn.Troop), UnitMemory.Horizontal);
+					this.turn.CursorVertical = this.Troops.PullAt(UnitMemory.Offset(participantIndex, this.turn.Troop), UnitMemory.Vertical);
 				}
 			}
 			else if (this.turn.MarkedTileMode != 0)

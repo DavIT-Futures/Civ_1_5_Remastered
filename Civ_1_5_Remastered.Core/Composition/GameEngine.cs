@@ -676,8 +676,9 @@ namespace Civ_1_5_Remastered.Core.Composition
 			this.codes.Attach();
 			this.names.Attach();
 
-			this.processor.Storage.AttachOverlay(CentralProcessor.AsLinearAddress(this.processor.SegmentData.Word, UnitMemory.Origin),
-				new byte[UnitMemory.ParticipantStride * 8]);
+			UnitRecords units = new UnitRecords();
+			this.processor.Storage.AttachOverlay(CentralProcessor.AsLinearAddress(this.processor.SegmentData.Word, UnitMemory.Origin), units);
+			units.WipeBeyondOriginal();
 
 			this.processor.Storage.AttachOverlay(CentralProcessor.AsLinearAddress(this.processor.SegmentData.Word, GameTables.Begin), this.tables.Content);
 			RemasterUnitTable.Apply(this.tables);

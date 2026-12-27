@@ -3,9 +3,29 @@
 	public sealed class UnitMemory
 	{
 		public const ushort Origin = 0x81d4;
-		public const int ParticipantStride = 0x600;
 		public const int TroopStride = 0xc;
-		public const int TroopTally = 128;
+
+		/// <summary>
+		/// Unit slots of every civilization. The original had 128; a unit number still fits in one byte (0xff is "none"),
+		/// and the last slot is a scratch unit the game never hands out, so a civilization can have 254 units.
+		/// </summary>
+		public const int TroopTally = 255;
+
+		/// <summary>The last slot, which CreateUnit never hands out: the game draws and routes with it (it was 127).</summary>
+		public const int ScratchTroop = TroopTally - 1;
+
+		/// <summary>The unit slots of the original, the ones the saved game (.SVE) and the original memory window hold.</summary>
+		public const int OriginalTroopTally = 128;
+
+		/// <summary>The stride of a civilization in the original memory window at <see cref="Origin"/> (128 units).</summary>
+		public const int OriginalParticipantStride = OriginalTroopTally * TroopStride;
+
+		public const int ParticipantStride = TroopTally * TroopStride;
+
+		public const int ParticipantTally = 8;
+
+		/// <summary>Bytes of the units of all civilizations.</summary>
+		public const int RecordsLength = ParticipantTally * ParticipantStride;
 
 		public const int Status = 0;
 
@@ -38,17 +58,25 @@
 			this.processor = processor;
 		}
 
-		private byte[]? Records => this.records ??= this.processor.Storage.OverlayAt(CentralProcessor.AsLinearAddress(this.processor.SegmentData.Word, Origin));
+		private byte[]? Records => this.records ??=
+			(this.processor.Storage.OverlayOf(CentralProcessor.AsLinearAddress(this.processor.SegmentData.Word, Origin)) as UnitRecords)?.Content;
 
+		/// <summary>
+		/// The record of a unit, or 0xffff past the records for a slot that does not exist (such as the 0xffff of a failed
+		/// CreateUnit), so that reading it gives 0xff and writing it does nothing.
+		/// </summary>
 		public static ushort Offset(int participantIndex, int troopIndex)
 		{
+			if (participantIndex < 0 || participantIndex >= ParticipantTally || troopIndex < 0 || troopIndex >= TroopTally)
+			{
+				return 0xffff;
+			}
+
 			return (ushort)((ParticipantStride * participantIndex) + (TroopStride * troopIndex));
 		}
 
-		public static ushort Address(int participantIndex, int troopIndex)
-		{
-			return (ushort)(Origin + (ParticipantStride * participantIndex) + (TroopStride * troopIndex));
-		}
+		/// <summary>The next unit slot after a unit, wrapping around (the original masked with 0x7f).</summary>
+		public static int Wrap(int troopIndex) => ((troopIndex % TroopTally) + TroopTally) % TroopTally;
 
 		public sbyte PullSigned(int participantIndex, int troopIndex, int offset)
 		{
@@ -68,23 +96,19 @@
 		public byte PullAt(int recordOffset, int offset)
 		{
 			byte[]? records = Records;
-			ushort place = (ushort)(recordOffset + offset);
+			int place = recordOffset + offset;
 
-			return records != null && place < records.Length ? records[place] : this.processor.PullByte(this.processor.SegmentData.Word, (ushort)(Origin + recordOffset + offset));
+			return records != null && place < records.Length ? records[place] : (byte)0xff;
 		}
 
 		public void AssignAt(int recordOffset, int offset, byte amount)
 		{
 			byte[]? records = Records;
-			ushort place = (ushort)(recordOffset + offset);
+			int place = recordOffset + offset;
 
 			if (records != null && place < records.Length)
 			{
 				records[place] = amount;
-			}
-			else
-			{
-				this.processor.EmitByte(this.processor.SegmentData.Word, (ushort)(Origin + recordOffset + offset), amount);
 			}
 		}
 
@@ -93,9 +117,20 @@
 			return PullSigned(participantIndex, troopIndex, Kind);
 		}
 
-		public sbyte Following(int participantIndex, int troopIndex)
+		/// <summary>The next unit in the stack, or -1. A unit number is unsigned: units 128 and up are not negative.</summary>
+		public short Following(int participantIndex, int troopIndex)
 		{
-			return PullSigned(participantIndex, troopIndex, FollowingInStack);
+			byte following = Pull(participantIndex, troopIndex, FollowingInStack);
+
+			return following == 0xff ? (short)-1 : following;
+		}
+
+		/// <summary>The next unit in the stack of the unit at a record offset, or -1.</summary>
+		public short FollowingAt(int recordOffset)
+		{
+			byte following = PullAt(recordOffset, FollowingInStack);
+
+			return following == 0xff ? (short)-1 : following;
 		}
 
 		public void AssignFollowing(int participantIndex, int troopIndex, byte following)

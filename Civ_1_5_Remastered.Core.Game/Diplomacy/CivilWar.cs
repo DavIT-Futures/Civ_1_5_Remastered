@@ -343,9 +343,9 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 
 		private void TransferRebelUnits(short participantIndex, short rebelIndex)
 		{
-			for (ushort troopIndex = 0; troopIndex < 0x80; troopIndex++)
+			for (ushort troopIndex = 0; troopIndex < UnitMemory.TroopTally; troopIndex++)
 			{
-				ushort troop = (ushort)((ushort)(0x600 * participantIndex) + (ushort)(0xc * troopIndex));
+				ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff)
 				{
@@ -395,29 +395,27 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 			ushort newTroop = this.Owner.UnitOperations.CreateUnit(rebelIndex, unitKind,
 				(sbyte)this.Troops.PullAt(troop, UnitMemory.Horizontal), (sbyte)this.Troops.PullAt(troop, UnitMemory.Vertical));
 
-			ushort copy = (ushort)((ushort)(0xc * newTroop) + (ushort)(0x600 * rebelIndex));
+			ushort copy = UnitMemory.Offset(rebelIndex, newTroop);
 
 			this.Troops.AssignAt(copy, UnitMemory.Status, (byte)(this.Troops.PullAt(troop, UnitMemory.Status) & 0xfe));
 		}
 
 		private void TransferUnitOutside(short participantIndex, short rebelIndex, ushort troopIndex, ushort troop, short unitKind)
 		{
-			ushort playerUnits = (ushort)(0x600 * participantIndex);
-
 			short homeOwner = HomeOwner(participantIndex, this.Troops.PullAt(troop, UnitMemory.BaseTown));
-			short next = (sbyte)this.Troops.PullAt(troop, UnitMemory.FollowingInStack);
+			short next = this.Troops.FollowingAt(troop);
 
 			if ((ushort)homeOwner != (ushort)rebelIndex)
 			{
 				while (next != -1 && (ushort)next != troopIndex)
 				{
-					ushort other = (ushort)((ushort)(0xc * next) + playerUnits);
+					ushort other = UnitMemory.Offset(participantIndex, next);
 
-					short following = (sbyte)this.Troops.PullAt(other, UnitMemory.FollowingInStack);
+					short following = this.Troops.FollowingAt(other);
 
 					if (HomeOwner(participantIndex, this.Troops.PullAt(other, UnitMemory.BaseTown)) != homeOwner)
 					{
-						this.Troops.AssignAt(other, UnitMemory.BaseTown, this.Troops.PullAt((ushort)(0xc * troopIndex) + playerUnits, UnitMemory.BaseTown));
+						this.Troops.AssignAt(other, UnitMemory.BaseTown, this.Troops.PullAt(UnitMemory.Offset(participantIndex, troopIndex), UnitMemory.BaseTown));
 					}
 
 					next = following;
@@ -435,16 +433,16 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 			ushort newTroop = this.Owner.UnitOperations.CreateUnit(rebelIndex, unitKind,
 				(sbyte)this.Troops.PullAt(troop, UnitMemory.Horizontal), (sbyte)this.Troops.PullAt(troop, UnitMemory.Vertical));
 
-			ushort copy = (ushort)((ushort)(0x600 * rebelIndex) + (ushort)(0xc * newTroop));
+			ushort copy = UnitMemory.Offset(rebelIndex, newTroop);
 
 			this.Troops.AssignAt(copy, UnitMemory.Status, (byte)(this.Troops.PullAt(troop, UnitMemory.Status) & 0xfe));
 			this.Troops.AssignAt(copy, UnitMemory.BaseTown, this.Troops.PullAt(troop, UnitMemory.BaseTown));
 
 			while (next != -1 && (ushort)next != troopIndex)
 			{
-				ushort other = (ushort)((ushort)(0xc * next) + playerUnits);
+				ushort other = UnitMemory.Offset(participantIndex, next);
 
-				short following = (sbyte)this.Troops.PullAt(other, UnitMemory.FollowingInStack);
+				short following = this.Troops.FollowingAt(other);
 				short kind = (sbyte)this.Troops.PullAt(other, UnitMemory.Kind);
 
 				this.Owner.UnitOperations.DestroyUnit(participantIndex, next);
@@ -458,7 +456,7 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 					ushort joined = this.Owner.UnitOperations.CreateUnit(rebelIndex, kind,
 						(sbyte)this.Troops.PullAt(troop, UnitMemory.Horizontal), (sbyte)this.Troops.PullAt(troop, UnitMemory.Vertical));
 
-					ushort joinedCopy = (ushort)((ushort)(0x600 * rebelIndex) + (ushort)(0xc * joined));
+					ushort joinedCopy = UnitMemory.Offset(rebelIndex, joined);
 
 					this.Troops.AssignAt(joinedCopy, UnitMemory.Status, (byte)(this.Troops.PullAt(troop, UnitMemory.Status) & 0xfe));
 

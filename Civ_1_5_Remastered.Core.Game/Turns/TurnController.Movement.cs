@@ -361,7 +361,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				(short)this.turn.OtherUnit,
 				participantIndex);
 
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.TravelHorizontal), 0xff);
+			this.Troops.AssignAt(unit, UnitMemory.TravelHorizontal, 0xff);
 		}
 
 		private MoveCheck CheckMoveTile(short participantIndex)
@@ -380,10 +380,9 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 						return MoveCheck.Done;
 					}
 
-					ushort status = (ushort)(unit + UnitMemory.Origin + UnitMemory.Status);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, status) | 1));
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, status) & 0xf3));
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.LeftoverSteps), 3);
+					this.Troops.AssignAt(unit, UnitMemory.Status, (byte)(this.Troops.PullAt(unit, UnitMemory.Status) | 1));
+					this.Troops.AssignAt(unit, UnitMemory.Status, (byte)(this.Troops.PullAt(unit, UnitMemory.Status) & 0xf3));
+					this.Troops.AssignAt(unit, UnitMemory.LeftoverSteps, 3);
 
 					return MoveCheck.Moves;
 				}
@@ -399,7 +398,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				if (this.troops.KindField(participantIndex, troopIndex, UnitKindTable.LandGroup) == UnitKindTable.LandUnits)
 				{
 					ShowHelpForHuman(GameTexts.TopicAmphibious);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.TravelHorizontal), 0xff);
+					this.Troops.AssignAt(unit, UnitMemory.TravelHorizontal, 0xff);
 
 					return MoveCheck.Done;
 				}
@@ -431,7 +430,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				if (this.troops.Pull(participantIndex, troopIndex, UnitMemory.Kind) != 0xe && ((byte)this.turn.TargetImprovements & 1) == 0)
 				{
 					ShowHelpForHuman(GameTexts.TopicFighter);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.TravelHorizontal), 0xff);
+					this.Troops.AssignAt(unit, UnitMemory.TravelHorizontal, 0xff);
 
 					return MoveCheck.Done;
 				}
@@ -459,7 +458,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					return true;
 				}
 
-				this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(UnitMemory.Offset(participantIndex, troopIndex) + UnitMemory.Origin + UnitMemory.TravelHorizontal), 0xff);
+				this.Troops.AssignAt(UnitMemory.Offset(participantIndex, troopIndex), UnitMemory.TravelHorizontal, 0xff);
 				return false;
 			}
 
@@ -605,7 +604,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				if (this.troops.Pull(participantIndex, troopIndex, UnitMemory.Kind) != 0x19)
 				{
 					ShowHelpForHuman(GameTexts.TopicOccupy);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.TravelHorizontal), 0xff);
+					this.Troops.AssignAt(unit, UnitMemory.TravelHorizontal, 0xff);
 					return false;
 				}
 
@@ -682,10 +681,11 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					(ushort)(this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.TravelHeading) ^ 4) == this.turn.Direction &&
 					(short)this.Owner.UnitOperations.CountUnitsByDomainInStack(participantIndex, (short)this.turn.Troop, 2) <= 2)
 				{
-					ushort targetBase = (ushort)(UnitMemory.Origin + (UnitMemory.ParticipantStride * participantIndex));
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(targetBase + UnitMemory.TravelHeading), 0xff);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(targetBase + UnitMemory.TravelHorizontal), 0xff);
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(targetBase + UnitMemory.LeftoverSteps), 0);
+					// As the original: these go to the first unit of the civilization, not to the moving one.
+					ushort targetBase = UnitMemory.Offset(participantIndex, 0);
+					this.Troops.AssignAt(targetBase, UnitMemory.TravelHeading, 0xff);
+					this.Troops.AssignAt(targetBase, UnitMemory.TravelHorizontal, 0xff);
+					this.Troops.AssignAt(targetBase, UnitMemory.LeftoverSteps, 0);
 
 					return false;
 				}
@@ -854,7 +854,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			ushort unit = UnitMemory.Offset(participantIndex, troopIndex);
 			short person = this.Owner.World.PersonParticipantIndex;
 
-			this.turn.Cargo = (ushort)this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.FollowingInStack);
+			this.turn.Cargo = (ushort)this.troops.Following(participantIndex, troopIndex);
 
 			this.Owner.MapOperations.RemoveUnitFromTile(participantIndex,
 				(short)this.turn.Troop,
@@ -869,9 +869,9 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				(short)this.turn.TargetHorizontal,
 				(short)this.turn.TargetVertical);
 
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.Horizontal), (byte)this.turn.TargetHorizontal);
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.Vertical), (byte)this.turn.TargetVertical);
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(unit + UnitMemory.Origin + UnitMemory.ShownToParticipants), 0);
+			this.Troops.AssignAt(unit, UnitMemory.Horizontal, (byte)this.turn.TargetHorizontal);
+			this.Troops.AssignAt(unit, UnitMemory.Vertical, (byte)this.turn.TargetVertical);
+			this.Troops.AssignAt(unit, UnitMemory.ShownToParticipants, 0);
 
 			if (participantIndex != person)
 			{
@@ -904,7 +904,6 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		private void TakeCargoAlong(short participantIndex)
 		{
 			short troopIndex = (short)this.turn.Troop;
-			ushort player = (ushort)(participantIndex * UnitMemory.ParticipantStride);
 
 			if (this.turn.StartTerrain == MapRules.OceanTerrain && this.turn.TargetTerrain != MapRules.OceanTerrain)
 			{
@@ -929,7 +928,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			{
 				short member = (short)this.turn.Cargo;
 				this.indexDestination = (ushort)((member * UnitMemory.TroopStride) + (participantIndex * UnitMemory.ParticipantStride));
-				this.turn.NextCargo = (ushort)this.troops.PullSigned(participantIndex, member, UnitMemory.FollowingInStack);
+				this.turn.NextCargo = (ushort)this.troops.Following(participantIndex, member);
 
 				ushort cargoGroup = (ushort)(this.troops.KindField(participantIndex, troopIndex, UnitKindTable.FerryRoom) == 0 ? 1 : 0);
 

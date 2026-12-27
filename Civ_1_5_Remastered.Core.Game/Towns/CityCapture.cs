@@ -113,9 +113,9 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 
 			ushort troopIndex;
 
-			for (troopIndex = 0; troopIndex < 0x80; troopIndex++)
+			for (troopIndex = 0; troopIndex < UnitMemory.TroopTally; troopIndex++)
 			{
-				ushort troop = (ushort)((ushort)(0x600 * formerIndex) + (ushort)(0xc * troopIndex));
+				ushort troop = UnitMemory.Offset(formerIndex, troopIndex);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff ||
 					(sbyte)this.Troops.PullAt(troop, UnitMemory.BaseTown) != townIndex)
@@ -447,9 +447,9 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				return false;
 			}
 
-			ushort troop = (ushort)(0xc * this.Owner.MapOperations.ObtainUnitAtTile((short)horizontalLocation, (short)verticalLocation));
+			ushort troop = UnitMemory.Offset(participantIndex, this.Owner.MapOperations.ObtainUnitAtTile((short)horizontalLocation, (short)verticalLocation));
 
-			sbyte kind = (sbyte)this.Troops.PullAt((ushort)(0x600 * participantIndex) + troop, UnitMemory.Kind);
+			sbyte kind = (sbyte)this.Troops.PullAt(troop, UnitMemory.Kind);
 
 			if ((short)Tables.UnitKindWord(kind, UnitKindTable.AssaultPower) > 2 || Turn.NoConquestAnimation != 0)
 			{

@@ -151,7 +151,7 @@ namespace Civ_1_5_Remastered.Core.UI.Menus
 		{
 			using var _ = this.Processor.Journal.Scope($"DisplayOrdersMenu({participantIndex}, {troopIndex})");
 
-			if (troopIndex != -1 && troopIndex != 128)
+			if (troopIndex != -1 && troopIndex != UnitMemory.TroopTally)
 			{
 				ChooseOrder(participantIndex, troopIndex);
 			}

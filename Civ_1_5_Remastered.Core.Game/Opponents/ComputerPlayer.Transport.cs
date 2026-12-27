@@ -375,9 +375,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				}
 
 				short member = (short)this.look.TileOwner;
-				ushort status = (ushort)(UnitMemory.Address(participantIndex, member) + UnitMemory.Status);
-
-				if ((this.Processor.PullByte(this.Processor.SegmentData.Word, status) & 8) == 0)
+				if ((this.troops.Pull(participantIndex, member, UnitMemory.Status) & 8) == 0)
 				{
 					sbyte kind = this.troops.TroopKind(participantIndex, member);
 					byte role = (byte)Tables.UnitKindWord(kind, UnitKindTable.TroopGroup);
@@ -396,7 +394,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 					if (fifth < counted)
 					{
-						this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, status) & 0xf7));
+						this.troops.Assign(participantIndex, member, UnitMemory.Status, (byte)(this.troops.Pull(participantIndex, member, UnitMemory.Status) & 0xf7));
 						this.look.LandUnits = (ushort)(this.look.LandUnits + 1);
 					}
 				}

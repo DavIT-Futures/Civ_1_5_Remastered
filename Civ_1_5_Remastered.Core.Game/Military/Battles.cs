@@ -221,9 +221,9 @@ namespace Civ_1_5_Remastered.Core.Game.Military
 						previous = this.troops.Following(participantIndex, previous);
 						steps++;
 					}
-					while (steps < 32 && previous != -1 && this.troops.Following(participantIndex, previous) != troopIndex);
+					while (steps < UnitMemory.TroopTally && previous != -1 && this.troops.Following(participantIndex, previous) != troopIndex);
 
-					if (steps < 32 && previous != -1)
+					if (steps < UnitMemory.TroopTally && previous != -1)
 					{
 						this.troops.AssignFollowing(participantIndex, previous, (byte)this.troops.Following(participantIndex, troopIndex));
 					}

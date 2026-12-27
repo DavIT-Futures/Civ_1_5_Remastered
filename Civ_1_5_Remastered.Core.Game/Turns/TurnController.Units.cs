@@ -92,7 +92,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			this.Owner.TurnHooks.FillBoxWithShadow(0, 97, 80, Viewport.Bottom - 97);
 
-			if (troopIndex == 0x80)
+			if (troopIndex == UnitMemory.TroopTally)
 			{
 				this.Owner.TextPainter.DrawTextToPrimaryScreen(GameTexts.TextEndOfTurn, 4, 124, Hues.Black);
 
@@ -163,7 +163,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				{
 					if (this.troops.KindField(participantIndex, current, UnitKindTable.LandGroup) != UnitKindTable.SeaUnits)
 					{
-						short step = (short)(current > (short)troopIndex ? current - troopIndex : current - troopIndex + 0x80);
+						short step = (short)(current > (short)troopIndex ? current - troopIndex : current - troopIndex + UnitMemory.TroopTally);
 
 						if (step < smallestStep)
 						{
@@ -413,13 +413,13 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 						continue;
 					}
 
-					this.troops.Assign(participantIndex, 127, UnitMemory.Kind, (byte)(unfamiliar & 0x3f));
-					this.troops.Assign(participantIndex, 127, UnitMemory.Status, 0x8);
-					this.troops.Assign(participantIndex, 127, UnitMemory.TravelHorizontal, 0xff);
+					this.troops.Assign(participantIndex, UnitMemory.ScratchTroop, UnitMemory.Kind, (byte)(unfamiliar & 0x3f));
+					this.troops.Assign(participantIndex, UnitMemory.ScratchTroop, UnitMemory.Status, 0x8);
+					this.troops.Assign(participantIndex, UnitMemory.ScratchTroop, UnitMemory.TravelHorizontal, 0xff);
 
-					this.Owner.MapOperations.DrawUnitSprite(participantIndex, 127, column, verticalLocation);
+					this.Owner.MapOperations.DrawUnitSprite(participantIndex, UnitMemory.ScratchTroop, column, verticalLocation);
 
-					this.troops.Assign(participantIndex, 127, UnitMemory.Kind, 0xff);
+					this.troops.Assign(participantIndex, UnitMemory.ScratchTroop, UnitMemory.Kind, 0xff);
 
 					column += 0x10;
 				}

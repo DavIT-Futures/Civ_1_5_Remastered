@@ -57,7 +57,7 @@ namespace Civ_1_5_Remastered.Core.UI.Help
 		{
 			using var _ = this.Processor.Journal.Scope($"DisplayTileInfo({participantIndex}, {troopIndex})");
 
-			if ((short)troopIndex < 0x80)
+			if ((short)troopIndex < UnitMemory.TroopTally)
 			{
 				UnitMemory troops = new UnitMemory(this.Processor);
 				sbyte horizontalLocation = troops.PullSigned(participantIndex, (short)troopIndex, UnitMemory.Horizontal);

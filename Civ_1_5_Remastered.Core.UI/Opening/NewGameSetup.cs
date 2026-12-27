@@ -130,7 +130,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 
 			for (participantIndex = 1; participantIndex < 8; participantIndex++)
 			{
-				ushort troop = (ushort)(0x600 * participantIndex);
+				ushort troop = UnitMemory.Offset(participantIndex, 0);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff)
 				{
@@ -145,7 +145,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 
 			for (participantIndex = 1; participantIndex < 8; participantIndex++)
 			{
-				ushort troop = (ushort)(0x600 * participantIndex);
+				ushort troop = UnitMemory.Offset(participantIndex, 0);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff)
 				{
@@ -173,7 +173,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 
 			for (participantIndex = 1; participantIndex < 8; participantIndex++)
 			{
-				ushort troop = (ushort)(0x600 * participantIndex);
+				ushort troop = UnitMemory.Offset(participantIndex, 0);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff)
 				{
@@ -1150,9 +1150,9 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 				player.ScienceObtainedSince[index] = -1;
 			}
 
-			for (int troopIndex = 0; troopIndex < 0x80; troopIndex++)
+			for (int troopIndex = 0; troopIndex < UnitMemory.TroopTally; troopIndex++)
 			{
-				ushort troop = (ushort)((0x600 * participantIndex) + (0xc * troopIndex));
+				ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 
 				this.Troops.AssignAt(troop, UnitMemory.Kind, 0xff);
 				this.Troops.AssignAt(troop, UnitMemory.Status, 0x0);
@@ -1343,9 +1343,9 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 
 			player.HorizontalBegin = horizontalLocation;
 
-			for (short troopIndex = 0; troopIndex < 0x80; troopIndex++)
+			for (short troopIndex = 0; troopIndex < UnitMemory.TroopTally; troopIndex++)
 			{
-				ushort troop = (ushort)(0xc * troopIndex);
+				ushort troop = UnitMemory.Offset(0, troopIndex);
 
 				if (this.Troops.PullAt(troop, UnitMemory.Kind) == 0xff)
 				{
@@ -1500,7 +1500,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 				{
 					for (int otherIndex = 1; otherIndex < participantIndex; otherIndex++)
 					{
-						ushort troop = (ushort)(0x600 * otherIndex);
+						ushort troop = UnitMemory.Offset(otherIndex, 0);
 
 						short distance = (short)this.Owner.Helpers.ObtainDistance(horizontalLocation, (sbyte)this.Troops.PullAt(troop, UnitMemory.Horizontal),
 							verticalLocation, (sbyte)this.Troops.PullAt(troop, UnitMemory.Vertical));
@@ -1618,7 +1618,7 @@ namespace Civ_1_5_Remastered.Core.UI.Opening
 					continue;
 				}
 
-				ushort other = (ushort)(0x600 * otherIndex);
+				ushort other = UnitMemory.Offset(otherIndex, 0);
 
 				if (this.Troops.PullAt(other, UnitMemory.Kind) == 0xff)
 				{

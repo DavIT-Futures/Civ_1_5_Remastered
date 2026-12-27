@@ -14,7 +14,7 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 			short person = this.Owner.World.PersonParticipantIndex;
 			City town = this.Owner.World.Towns[townIndex];
 			short ownerIndex = town.ParticipantIndex;
-			ushort troop = (ushort)((ushort)(0xc * troopIndex) + (ushort)(0x600 * participantIndex));
+			ushort troop = UnitMemory.Offset(participantIndex, troopIndex);
 
 			this.Troops.AssignAt(troop, UnitMemory.TravelHorizontal, 0xff);
 

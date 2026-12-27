@@ -40,7 +40,7 @@ namespace Civ_1_5_Remastered.Core.UI.Reports
 			}
 			else
 			{
-				for (int troopIndex = 0; troopIndex < 0x80; troopIndex++)
+				for (int troopIndex = 0; troopIndex < UnitMemory.TroopTally; troopIndex++)
 				{
 					if (this.Troops.Pull(person, troopIndex, UnitMemory.Kind) != 0xff)
 					{
@@ -574,7 +574,7 @@ namespace Civ_1_5_Remastered.Core.UI.Reports
 			if (ownerIndex != (ushort)this.Owner.World.PersonParticipantIndex && MapView.Revealed == 0)
 			{
 				ushort troopIndex = this.Owner.MapOperations.ObtainUnitAtTile(horizontalLocation, verticalLocation);
-				sbyte visibility = (sbyte)this.Troops.PullAt((ushort)(0xc * troopIndex) + (ushort)(0x600 * ownerIndex), UnitMemory.ShownToParticipants);
+				sbyte visibility = (sbyte)this.Troops.PullAt(UnitMemory.Offset(ownerIndex, troopIndex), UnitMemory.ShownToParticipants);
 
 				if ((visibility & (1 << (byte)this.Owner.World.PersonParticipantIndex)) == 0)
 				{

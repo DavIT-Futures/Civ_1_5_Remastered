@@ -145,7 +145,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 				case KeyCodes.Enter:
 				case KeyCodes.Space:
-					if (this.turn.Troop == 0x80)
+					if (this.turn.Troop == UnitMemory.TroopTally)
 					{
 						return KeyStep.EndOfTurn;
 					}
@@ -394,7 +394,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				}
 			}
 
-			this.turn.Troop = 0x80;
+			this.turn.Troop = UnitMemory.TroopTally;
 		}
 
 		private void ForgetMarkedTileOnScreen(short participantIndex)
@@ -417,16 +417,16 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			{
 				bool onUnit = false;
 
-				if (this.turn.Troop != 0x80)
+				if (this.turn.Troop != UnitMemory.TroopTally)
 				{
-					ushort place = (ushort)(((ushort)((participantIndex * UnitMemory.ParticipantStride) + (this.turn.Troop * UnitMemory.TroopStride))) + UnitMemory.Origin);
+					ushort place = UnitMemory.Offset(participantIndex, this.turn.Troop);
 
 					if (CheckPositionOnScreen(
-						this.Processor.PullSignedByte(this.Processor.SegmentData.Word, (ushort)(place + UnitMemory.Horizontal)),
-						this.Processor.PullSignedByte(this.Processor.SegmentData.Word, (ushort)(place + UnitMemory.Vertical))) != 0)
+						(sbyte)this.Troops.PullAt(place, UnitMemory.Horizontal),
+						(sbyte)this.Troops.PullAt(place, UnitMemory.Vertical)) != 0)
 					{
-						this.turn.CursorHorizontal = this.Processor.PullByte(this.Processor.SegmentData.Word, (ushort)(place + UnitMemory.Horizontal));
-						this.turn.CursorVertical = this.Processor.PullByte(this.Processor.SegmentData.Word, (ushort)(place + UnitMemory.Vertical));
+						this.turn.CursorHorizontal = this.Troops.PullAt(place, UnitMemory.Horizontal);
+						this.turn.CursorVertical = this.Troops.PullAt(place, UnitMemory.Vertical);
 						onUnit = true;
 					}
 				}

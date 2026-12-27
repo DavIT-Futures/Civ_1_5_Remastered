@@ -48,7 +48,7 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 				short worldMapTop = (short)MapView.FocusTop;
 				dotHorizontal = (short)this.Owner.Routing.TunePosition(
 					this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Horizontal) - (short)MapView.FocusLeft);
-				int unitVertical = troopIndex < 127 ? this.troops.Pull(participantIndex, troopIndex, UnitMemory.Vertical) : 0xff;
+				int unitVertical = troopIndex < UnitMemory.ScratchTroop ? this.troops.Pull(participantIndex, troopIndex, UnitMemory.Vertical) : 0xff;
 				dotVertical = (short)(unitVertical - worldMapTop);
 				dotVisible = dotVertical >= 0 && dotVertical < 50;
 			}
@@ -167,7 +167,7 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 
 		private void AnimateAttack(short participantIndex, short troopIndex, int heading, int horizontalLocation, int verticalLocation)
 		{
-			sbyte followingIndex = this.troops.Following(participantIndex, troopIndex);
+			short followingIndex = this.troops.Following(participantIndex, troopIndex);
 
 			if (followingIndex != -1 &&
 				(this.Owner.MapOperations.ObtainTerrainType(horizontalLocation, verticalLocation) != MapRules.OceanTerrain ||

@@ -357,7 +357,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			this.turn.LaterPass = 0;
 			this.turn.Ordered = 0;
 			this.turn.PastWaiting = 0;
-			this.turn.WaitingTroop = 0x7f;
+			this.turn.WaitingTroop = UnitMemory.ScratchTroop;
 		}
 
 		private bool StartUnitMove(short participantIndex)
@@ -468,7 +468,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Horizontal) - 7,
 				this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.Vertical) - 6);
 
-			this.turn.WaitingTroop = (ushort)((this.turn.Troop - 1) & 0x7f);
+			this.turn.WaitingTroop = (ushort)UnitMemory.Wrap(this.turn.Troop - 1);
 			this.turn.PastWaiting = 0;
 
 			if (this.Owner.World.RoundTally == 0)

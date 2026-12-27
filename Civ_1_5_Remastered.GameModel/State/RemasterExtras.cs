@@ -16,7 +16,17 @@ namespace Civ_1_5_Remastered.GameModel.State
 	{
 		public const int TownTally = 128;
 		public const int ParticipantTally = 8;
-		public const int TroopTally = 128;
+		/// <summary>Unit slots of every civilization (UnitMemory.TroopTally); files before the seventh edition hold 128.</summary>
+		public const int TroopTally = 255;
+
+		/// <summary>Unit slots the saved game (.SVE) and files before the seventh edition hold.</summary>
+		public const int OriginalTroopTally = 128;
+
+		/// <summary>Bytes of one unit record (UnitMemory.TroopStride).</summary>
+		public const int TroopRecordBytes = 12;
+
+		/// <summary>Bytes the seventh edition adds: the records of units 128 and up, which the saved game has no room for.</summary>
+		public const int UpperTroopsBytes = ParticipantTally * (TroopTally - OriginalTroopTally) * TroopRecordBytes;
 		public const int QueueLength = 5;
 		public const sbyte EmptySlot = sbyte.MaxValue;
 
@@ -34,12 +44,13 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 		/// <summary>Bytes the fifth edition adds: the extra kinds of units, productions, kept units and tallies.</summary>
 		public const int ExtraKindsBytes =
-			(ParticipantTally * TroopTally) + (TownTally * (1 + KeptTroopPlaces)) + (ParticipantTally * KindTallyLists * ExtraKindPlaces * 2);
+			(ParticipantTally * OriginalTroopTally) + (TownTally * (1 + KeptTroopPlaces)) + (ParticipantTally * KindTallyLists * ExtraKindPlaces * 2);
 
 		/// <summary>Bytes the sixth edition adds: the city bits of the extra improvements (24 to 31) of every city.</summary>
 		public const int ExtraStructuresBytes = TownTally;
 
-		private const byte DocumentEdition = 6;
+		private const byte DocumentEdition = 7;
+		private const byte SixthEdition = 6;
 		private const byte FifthEdition = 5;
 		private const byte FourthEdition = 4;
 		private const byte FirstEdition = 1;
@@ -60,6 +71,7 @@ namespace Civ_1_5_Remastered.GameModel.State
 		private readonly byte[,] keptKinds = new byte[TownTally, KeptTroopPlaces];
 		private readonly short[,,] kindTallies = new short[ParticipantTally, KindTallyLists, ExtraKindPlaces];
 		private readonly byte[] extraStructures = new byte[TownTally];
+		private readonly byte[] upperTroops = new byte[UpperTroopsBytes];
 
 		public RemasterExtras()
 		{
@@ -94,6 +106,31 @@ namespace Civ_1_5_Remastered.GameModel.State
 			}
 
 			ClearExtraKinds();
+			ClearUpperTroops();
+		}
+
+		/// <summary>
+		/// The records of units 128 to 254 of every civilization, as UnitMemory keeps them (12 bytes each), civilization by
+		/// civilization. The game copies them in after loading the saved game and out before saving it.
+		/// </summary>
+		public byte[] UpperTroops => this.upperTroops;
+
+		/// <summary>Marks every unit slot from 128 up as empty, as for a saved game that has none.</summary>
+		public void ClearUpperTroops()
+		{
+			for (int start = 0; start < UpperTroopsBytes; start += TroopRecordBytes)
+			{
+				for (int field = 0; field < TroopRecordBytes; field++)
+				{
+					this.upperTroops[start + field] = 0;
+				}
+
+				// Kind, travel target, next in stack and home city: none.
+				this.upperTroops[start + 3] = 0xff;
+				this.upperTroops[start + 6] = 0xff;
+				this.upperTroops[start + 10] = 0xff;
+				this.upperTroops[start + 11] = 0xff;
+			}
 		}
 
 		/// <summary>Forgets every unit, production and tally of an extra kind.</summary>
@@ -377,13 +414,15 @@ namespace Civ_1_5_Remastered.GameModel.State
 			}
 
 			flow.Write(this.extraStructures, 0, TownTally);
+			flow.Write(this.upperTroops, 0, UpperTroopsBytes);
 		}
 
 		public bool Import(Stream flow)
 		{
 			WipeAll();
 
-			byte[] content = new byte[DocumentSignature.Length + 1 + (TownTally * (2 + QueueLength)) + (ParticipantTally * TroopTally * 3) + 2 + ExtraKindsBytes + ExtraStructuresBytes];
+			byte[] content = new byte[DocumentSignature.Length + 1 + (TownTally * (2 + QueueLength)) + (ParticipantTally * TroopTally * 3) + 2 +
+				ExtraKindsBytes + (ParticipantTally * (TroopTally - OriginalTroopTally)) + ExtraStructuresBytes + UpperTroopsBytes];
 			int span = 0;
 			int pull;
 
@@ -394,9 +433,11 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 			int edition = span > DocumentSignature.Length ? content[DocumentSignature.Length] : 0;
 			int unitBytes = edition == FirstEdition ? 2 : 3;
-			int expected = DocumentSignature.Length + 1 + (TownTally * (2 + QueueLength)) + (ParticipantTally * TroopTally * unitBytes) +
-				(edition >= ThirdEdition ? 1 : 0) + (edition >= FourthEdition ? 1 : 0) + (edition >= FifthEdition ? ExtraKindsBytes : 0) +
-				(edition >= DocumentEdition ? ExtraStructuresBytes : 0);
+			int troopTally = edition >= DocumentEdition ? TroopTally : OriginalTroopTally;
+			int expected = DocumentSignature.Length + 1 + (TownTally * (2 + QueueLength)) + (ParticipantTally * troopTally * unitBytes) +
+				(edition >= ThirdEdition ? 1 : 0) + (edition >= FourthEdition ? 1 : 0) +
+				(edition >= FifthEdition ? ExtraKindsBytes + (ParticipantTally * (troopTally - OriginalTroopTally)) : 0) +
+				(edition >= SixthEdition ? ExtraStructuresBytes : 0) + (edition >= DocumentEdition ? UpperTroopsBytes : 0);
 
 			if (edition < FirstEdition || edition > DocumentEdition || span != expected)
 			{
@@ -426,7 +467,7 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 			for (int participantIndex = 0; participantIndex < ParticipantTally; participantIndex++)
 			{
-				for (int troopIndex = 0; troopIndex < TroopTally; troopIndex++)
+				for (int troopIndex = 0; troopIndex < troopTally; troopIndex++)
 				{
 					this.automationKinds[participantIndex, troopIndex] = content[place++];
 					byte mode = content[place++];
@@ -443,7 +484,7 @@ namespace Civ_1_5_Remastered.GameModel.State
 			{
 				for (int participantIndex = 0; participantIndex < ParticipantTally; participantIndex++)
 				{
-					for (int troopIndex = 0; troopIndex < TroopTally; troopIndex++)
+					for (int troopIndex = 0; troopIndex < troopTally; troopIndex++)
 					{
 						this.troopKinds[participantIndex, troopIndex] = content[place++];
 					}
@@ -472,9 +513,15 @@ namespace Civ_1_5_Remastered.GameModel.State
 				}
 			}
 
-			if (edition >= DocumentEdition)
+			if (edition >= SixthEdition)
 			{
 				Array.Copy(content, place, this.extraStructures, 0, TownTally);
+				place += TownTally;
+			}
+
+			if (edition >= DocumentEdition)
+			{
+				Array.Copy(content, place, this.upperTroops, 0, UpperTroopsBytes);
 			}
 
 			return true;

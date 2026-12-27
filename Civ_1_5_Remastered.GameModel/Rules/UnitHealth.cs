@@ -6,9 +6,13 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 	public class UnitHealth
 	{
 		public const int ParticipantTally = 8;
-		public const int TroopTally = 128;
+		/// <summary>Unit slots of every civilization (UnitMemory.TroopTally); the first edition holds 128.</summary>
+		public const int TroopTally = 255;
 
-		private const byte DocumentEdition = 1;
+		public const int OriginalTroopTally = 128;
+
+		private const byte DocumentEdition = 2;
+		private const byte FirstEdition = 1;
 		private const byte NoneTroop = 0xff;
 
 		private static readonly byte[] DocumentSignature = { (byte)'O', (byte)'C', (byte)'H', (byte)'P' };
@@ -125,7 +129,10 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				span += pull;
 			}
 
-			if (span != content.Length || content[4] != DocumentEdition)
+			int edition = span > DocumentSignature.Length ? content[DocumentSignature.Length] : 0;
+			int troopTally = edition == FirstEdition ? OriginalTroopTally : TroopTally;
+
+			if ((edition != FirstEdition && edition != DocumentEdition) || span != DocumentSignature.Length + 1 + (ParticipantTally * troopTally * 3))
 			{
 				return false;
 			}
@@ -142,7 +149,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 			for (int index = 0; index < ParticipantTally; index++)
 			{
-				for (int innerIndex = 0; innerIndex < TroopTally; innerIndex++)
+				for (int innerIndex = 0; innerIndex < troopTally; innerIndex++)
 				{
 					this.troopKinds[index, innerIndex] = content[place];
 					this.missingStrikeMarks[index, innerIndex] = (byte)Math.Min((int)content[place + 1], CombatResolver.PeakStrikeMarks - 1);

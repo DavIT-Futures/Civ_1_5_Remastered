@@ -307,7 +307,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 						}
 					}
 
-					this.round.NewUnit = (ushort)this.troops.PullSigned(owner, troopIndex, UnitMemory.FollowingInStack);
+					this.round.NewUnit = (ushort)this.troops.Following(owner, troopIndex);
 
 					if (this.round.NewUnit == this.round.Value)
 					{

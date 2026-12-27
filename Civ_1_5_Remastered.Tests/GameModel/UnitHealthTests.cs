@@ -79,10 +79,11 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			health.Assign(0, 0, 1, 1, false);
 			health.Assign(7, 127, 25, 4, true);
 			health.Assign(3, 64, 0, 2, true);
+			health.Assign(5, 253, 3, 1, true);
 
 			MemoryStream sink = new MemoryStream();
 			health.Store(sink);
-			Assert.Equal(5 + (8 * 128 * 3), sink.Length);
+			Assert.Equal(5 + (8 * UnitHealth.TroopTally * 3), sink.Length);
 			Assert.Equal("OCHP"u8.ToArray(), sink.ToArray().AsSpan(0, 4).ToArray());
 
 			sink.Position = 0;
@@ -94,6 +95,29 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.True(copy.VerifyElite(7, 127, 25));
 			Assert.Equal(2, copy.ObtainLostHitPoints(3, 64, 0));
 			Assert.Equal(0, copy.ObtainLostHitPoints(3, 65, 0));
+			Assert.Equal(1, copy.ObtainLostHitPoints(5, 253, 3));
+		}
+
+		[Fact]
+		public void FirstEditionFilesWithTheOriginalUnitSlotsStillLoad()
+		{
+			byte[] content = new byte[5 + (8 * UnitHealth.OriginalTroopTally * 3)];
+			"OCHP"u8.ToArray().CopyTo(content, 0);
+			content[4] = 1;
+
+			for (int place = 5; place < content.Length; place += 3)
+			{
+				content[place] = 0xff;
+			}
+
+			int unit = 5 + (((2 * UnitHealth.OriginalTroopTally) + 127) * 3);
+			content[unit] = 4;
+			content[unit + 1] = 2;
+
+			UnitHealth health = new UnitHealth();
+			Assert.True(health.Import(new MemoryStream(content)));
+			Assert.Equal(2, health.ObtainLostHitPoints(2, 127, 4));
+			Assert.Equal(0, health.ObtainLostHitPoints(2, 200, 4));
 		}
 
 		[Fact]
@@ -112,7 +136,7 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			Assert.False(new UnitHealth().Import(new MemoryStream(badSignature)));
 
 			byte[] badEdition = (byte[])good.Clone();
-			badEdition[4] = 2;
+			badEdition[4] = 3;
 			Assert.False(new UnitHealth().Import(new MemoryStream(badEdition)));
 		}
 

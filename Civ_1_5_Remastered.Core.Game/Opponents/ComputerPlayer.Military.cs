@@ -108,9 +108,9 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				return CityGuard.Stays;
 			}
 
-			ushort status = (ushort)(UnitMemory.Address(participantIndex, troopIndex) + UnitMemory.Status);
-			this.look.Round = (ushort)(sbyte)this.Processor.PullByte(this.Processor.SegmentData.Word, status);
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, status) | 8));
+			ushort unit = UnitMemory.Offset(participantIndex, troopIndex);
+			this.look.Round = (ushort)(sbyte)this.Troops.PullAt(unit, UnitMemory.Status);
+			this.Troops.AssignAt(unit, UnitMemory.Status, (byte)(this.Troops.PullAt(unit, UnitMemory.Status) | 8));
 
 			if (this.Owner.UnitOperations.FindStackLeader(participantIndex, troopIndex) == (ushort)troopIndex)
 			{
@@ -118,16 +118,17 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 				if ((short)(CentralProcessor.SignedQuotient(town.TrueExtent, (short)this.look.GuardShare) + 1) > units)
 				{
-					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(UnitMemory.ParticipantStride * participantIndex), (byte)this.look.Round);
+					// As the original: this writes at 0x600 times the civilization, not into the unit (kept as it was).
+					this.Processor.EmitByte(this.Processor.SegmentData.Word, (ushort)(UnitMemory.OriginalParticipantStride * participantIndex), (byte)this.look.Round);
 					return CityGuard.Stays;
 				}
 			}
 
-			this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)this.look.Round);
+			this.Troops.AssignAt(unit, UnitMemory.Status, (byte)this.look.Round);
 
 			if ((((byte)troopIndex + (byte)this.Owner.World.RoundTally) & 7) == 0)
 			{
-				this.Processor.EmitByte(this.Processor.SegmentData.Word, status, (byte)(this.Processor.PullByte(this.Processor.SegmentData.Word, status) & 0xf2));
+				this.Troops.AssignAt(unit, UnitMemory.Status, (byte)(this.Troops.PullAt(unit, UnitMemory.Status) & 0xf2));
 			}
 
 			return CityGuard.GoesOn;

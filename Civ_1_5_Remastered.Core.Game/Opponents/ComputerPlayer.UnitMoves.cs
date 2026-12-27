@@ -197,7 +197,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 					do
 					{
-						this.look.TileOwner = (ushort)this.troops.PullSigned(owner, this.look.TileOwner, UnitMemory.FollowingInStack);
+						this.look.TileOwner = (ushort)this.troops.Following(owner, this.look.TileOwner);
 					}
 					while (this.look.TileOwner != 0xffff && this.look.TileOwner != this.look.TileUnit &&
 						this.troops.Pull(owner, this.look.TileOwner, UnitMemory.Kind) == UnitKindTable.Diplomat);
@@ -529,7 +529,8 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				this.Owner.Helpers.ClampValue((short)this.Owner.UnitOperations.CountUnitsByDomainInStack(participantIndex, troopIndex, 3), 1, 99);
 
 				ushort weighed = MultiplyWords(this.Owner.UnitOperations.CountUnitsByDomainInStack(participantIndex, troopIndex, 1), this.look.Score);
-				this.look.Score = DivideWords(weighed, (ushort)(participantIndex * UnitMemory.ParticipantStride));
+				// As the original: divided by 0x600 times the civilization (kept as it was).
+				this.look.Score = DivideWords(weighed, (ushort)(participantIndex * UnitMemory.OriginalParticipantStride));
 			}
 
 			if ((short)this.look.Score > (short)this.look.BestScore)

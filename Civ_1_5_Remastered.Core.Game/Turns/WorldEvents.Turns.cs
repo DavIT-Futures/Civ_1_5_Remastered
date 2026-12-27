@@ -135,7 +135,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			if (this.Owner.World.RoundTally == 0)
 			{
-				ushort troop = (ushort)(0x600 * personIndex);
+				ushort troop = UnitMemory.Offset(personIndex, 0);
 
 				MapView.Horizontal = (ushort)(this.Troops.PullAt(troop, UnitMemory.Horizontal) - Viewport.MiddleColumn);
 				MapView.Vertical = (ushort)(this.Troops.PullAt(troop, UnitMemory.Vertical) - Viewport.MiddleRow);
@@ -445,7 +445,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 				ushort troopIndex = this.Owner.UnitOperations.CreateUnit(0, kind, horizontalLocation, verticalLocation);
 
-				int marker = (ushort)(UnitMemory.TroopStride * troopIndex);
+				int marker = UnitMemory.Offset(0, troopIndex);
 				this.Troops.AssignAt(marker, UnitMemory.Status, (byte)(this.Troops.PullAt(marker, UnitMemory.Status) | 1));
 			}
 		}
@@ -561,8 +561,9 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					kind = 0x1a;
 				}
 
-				ushort sight = (ushort)((ushort)(0xc * this.Owner.UnitOperations.CreateUnit(0, kind, horizontalLocation, verticalLocation)) + 0x81dd);
-				this.Processor.EmitGlobalByte(sight, (byte)(this.Processor.PullGlobalByte(sight) | (byte)this.Owner.World.ChartSight[(ushort)horizontalLocation, (ushort)verticalLocation]));
+				ushort sight = UnitMemory.Offset(0, this.Owner.UnitOperations.CreateUnit(0, kind, horizontalLocation, verticalLocation));
+				this.Troops.AssignAt(sight, UnitMemory.ShownToParticipants,
+					(byte)(this.Troops.PullAt(sight, UnitMemory.ShownToParticipants) | (byte)this.Owner.World.ChartSight[(ushort)horizontalLocation, (ushort)verticalLocation]));
 
 				if (this.Owner.World.Towns[townIndex].ParticipantIndex == this.Owner.World.PersonParticipantIndex)
 				{

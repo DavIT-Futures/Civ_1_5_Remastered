@@ -217,7 +217,7 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 
 				for (int index = 0; index < 8; index++)
 				{
-					for (int innerIndex = 0; innerIndex < 128; innerIndex++)
+					for (int innerIndex = 0; innerIndex < UnitMemory.OriginalTroopTally; innerIndex++)
 					{
 						this.Owner.World.Participants[index].Troops[innerIndex] = Unit.ReadFrom(troopSource);
 					}
@@ -414,6 +414,9 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 				{
 					this.Owner.World.Extras.WipeAll();
 				}
+
+				// Units 128 and up: the saved game has no room for them, the extras file keeps them.
+				UnitRecords.Of(this.Processor)?.CopyUpperFrom(this.Owner.World.Extras.UpperTroops);
 
 				Civ_1_5_Remastered.Core.Shared.State.ExtraKindsInSavedGames.Reveal(this.Owner.World, new UnitMemory(this.Processor));
 
@@ -812,6 +815,8 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 				{
 					this.Owner.World.Vitals.Store(vitalitySink);
 				}
+
+				UnitRecords.Of(this.Processor)?.CopyUpperTo(this.Owner.World.Extras.UpperTroops);
 
 				using (FileStream extrasSink = new FileStream(Path.Combine(this.Processor.StandardFolder, $"{documentName}.EXT"), FileMode.Create))
 				{
