@@ -377,7 +377,11 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 			if (automated)
 			{
+				// Always the map's typeface: the city screen draws with a smaller one.
+				ushort typeface = DrawingBox.TypefaceIndex;
+				DrawingBox.TypefaceIndex = 1;
 				this.Owner.TextPainter.DrawTextWithShadow("A", horizontalLocation + 4, verticalLocation + 7, markHue);
+				DrawingBox.TypefaceIndex = typeface;
 
 				if ((this.troops.Pull(participantIndex, troopIndex, UnitMemory.Status) & 0xc2) != 0)
 				{

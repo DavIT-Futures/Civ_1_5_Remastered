@@ -297,7 +297,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 
 				if (key == KeyCodes.Enter || key == KeyCodes.Space)
 				{
-					WakeUnitOfCity(Unit(this.round.Selected));
+					WakeUnitOfCity(this.round.Selected);
 				}
 
 				if (key == KeyCodes.Escape)
@@ -605,8 +605,15 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			return CycleSpecialist();
 		}
 
-		private void WakeUnitOfCity(ushort unit)
+		/// <summary>Wakes the unit at <paramref name="place"/> of the city's unit list: no more sentry, fortify, GoTo or automation.</summary>
+		private void WakeUnitOfCity(ushort place)
 		{
+			short owner = (short)CityTurn.Owner;
+			short troopIndex = (short)UnitOfCityList(place);
+			ushort unit = UnitMemory.Offset(owner, troopIndex);
+
+			this.Owner.World.Extras.ClearAutomation(owner, troopIndex);
+
 			if ((this.Troops.PullAt(unit, UnitMemory.Status) & 9) != 0)
 			{
 				sbyte kind = (sbyte)this.Troops.PullAt(unit, UnitMemory.Kind);
@@ -629,8 +636,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				return false;
 			}
 
-			short owner = (short)CityTurn.Owner;
-			WakeUnitOfCity(UnitMemory.Offset(owner, UnitOfCityList(this.round.Selected)));
+			WakeUnitOfCity(this.round.Selected);
 
 			RestoreShieldsAndTrade();
 
