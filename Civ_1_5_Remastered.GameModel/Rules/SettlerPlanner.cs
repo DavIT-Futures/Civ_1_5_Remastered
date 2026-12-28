@@ -30,6 +30,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		private const int ConnectRoadPriority = 50;
 		private const int ConnectRailPriority = 40;
 		private const int RoadPriority = 30;
+		private const int ImproveRailPriority = 20;
 		private const int RoadsFirstBonus = 30;
 		private const int DistancePenalty = 3;
 		private const int ImpassableCost = 1000;
@@ -87,6 +88,12 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				return SettlerWork.Road;
 			}
 
+			// Railroads last: they take longest, so roads and irrigation come first.
+			if (improve && knowsRailroad && (improvements & (RoadBit | RailroadBit | CityBit)) == RoadBit)
+			{
+				return SettlerWork.Railroad;
+			}
+
 			return SettlerWork.None;
 		}
 
@@ -95,7 +102,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 			SettlerWork.CleanPollution => PollutionPriority,
 			SettlerWork.Irrigate or SettlerWork.Mine => TerrainPriority,
 			SettlerWork.Road => mode is SettlerAutomation.ConnectCities or SettlerAutomation.RoadsOnly or SettlerAutomation.RoadsAndRailroads ? ConnectRoadPriority : RoadPriority,
-			SettlerWork.Railroad => ConnectRailPriority,
+			SettlerWork.Railroad => mode is SettlerAutomation.ImproveAll or SettlerAutomation.ImproveKeepExisting ? ImproveRailPriority : ConnectRailPriority,
 			_ => 0,
 		};
 
@@ -548,7 +555,8 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 					SettlerWork work = DesiredWork(SettlerAutomation.ImproveAll, map, tile.X, tile.Y, knowsBridge, knowsRailroad, false);
 
-					if (work != SettlerWork.None)
+					// Computer settlers lay railroads only on the routes between their cities.
+					if (work != SettlerWork.None && work != SettlerWork.Railroad)
 					{
 						candidates[tile] = (work, Priority(work, SettlerAutomation.ImproveAll) + TileBonus(SettlerAutomation.ImproveAll, map, tile));
 					}

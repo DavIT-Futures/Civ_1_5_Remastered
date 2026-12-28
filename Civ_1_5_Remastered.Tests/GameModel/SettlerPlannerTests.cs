@@ -88,6 +88,25 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		}
 
 		[Fact]
+		public void ImproveModesLayRailroadsOnceRoadsAndIrrigationAreDone()
+		{
+			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);
+			map.Improvements[5, 5] = SettlerPlanner.RoadBit | SettlerPlanner.IrrigationBit;
+
+			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.ImproveKeepExisting, map, 5, 5, true, false, false));
+			Assert.Equal(SettlerWork.Railroad, SettlerPlanner.DesiredWork(SettlerAutomation.ImproveKeepExisting, map, 5, 5, true, true, false));
+			Assert.Equal(SettlerWork.Railroad, SettlerPlanner.DesiredWork(SettlerAutomation.ImproveAll, map, 5, 5, true, true, false));
+
+			map.Improvements[5, 5] = SettlerPlanner.RoadBit;
+			Assert.Equal(SettlerWork.Irrigate, SettlerPlanner.DesiredWork(SettlerAutomation.ImproveKeepExisting, map, 5, 5, true, true, false));
+			Assert.True(SettlerPlanner.Priority(SettlerWork.Railroad, SettlerAutomation.ImproveKeepExisting) <
+				SettlerPlanner.Priority(SettlerWork.Road, SettlerAutomation.ImproveKeepExisting));
+
+			map.Improvements[5, 5] = SettlerPlanner.RoadBit | SettlerPlanner.RailroadBit | SettlerPlanner.IrrigationBit;
+			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.ImproveKeepExisting, map, 5, 5, true, true, false));
+		}
+
+		[Fact]
 		public void ImproveAllReplacesButKeepExistingDoesNot()
 		{
 			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);
