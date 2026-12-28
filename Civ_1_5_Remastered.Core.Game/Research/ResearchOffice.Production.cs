@@ -390,7 +390,7 @@ namespace Civ_1_5_Remastered.Core.Game.Research
 
 				FrameWord(ChoiceLoopLocal, (ushort)(troopIndex + 1));
 			}
-			while ((short)FrameWord(ChoiceLoopLocal) < 0x80);
+			while ((short)FrameWord(ChoiceLoopLocal) < UnitMemory.TroopTally);
 
 			if (player.TroopTally == 0 && participantIndex != this.Owner.World.PersonParticipantIndex && player.RegimeKind <= 1)
 			{

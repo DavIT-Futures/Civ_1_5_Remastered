@@ -504,7 +504,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			this.round.Found = 0xffff;
 			this.round.Best = 0xffff;
 
-			for (ushort otherIndex = 0; otherIndex < 0x80; otherIndex++)
+			for (ushort otherIndex = 0; otherIndex < UnitMemory.TroopTally; otherIndex++)
 			{
 				this.round.Selected = otherIndex;
 				short other = (short)otherIndex;
@@ -525,7 +525,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				}
 			}
 
-			this.round.Selected = 0x80;
+			this.round.Selected = UnitMemory.TroopTally;
 			short farthest = (short)this.round.Found;
 
 			if (enoughShields)

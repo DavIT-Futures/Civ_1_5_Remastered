@@ -19,6 +19,16 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		[InlineData(true, true, 2)]
 		public void LighthouseAndMagellanAddUp(bool lighthouse, bool magellan, int moves) => Assert.Equal(moves, MovementRules.SeaWonderMoves(lighthouse, magellan));
 
+		[Theory]
+		[InlineData(0, true)]
+		[InlineData(UnitKinds.Phalanx, true)]
+		[InlineData(UnitKinds.Pikemen, true)]
+		[InlineData(UnitKinds.Diplomat, false)]
+		[InlineData(UnitKinds.Diplomat + 1, false)]
+		[InlineData(-1, false)]
+		[InlineData(UnitKinds.Count, false)]
+		public void ZoneOfControlHoldsEveryMilitaryKind(int kind, bool obeys) => Assert.Equal(obeys, MovementRules.ObeysZoneOfControl(kind));
+
 		[Fact]
 		public void AdjacentForeignUnitIgnoresOwnAndEmptyTiles()
 		{

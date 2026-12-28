@@ -422,7 +422,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 				this.look.Direction = (ushort)(this.look.Direction + 1);
 			}
-			while ((short)this.look.Direction < 0x80);
+			while ((short)this.look.Direction < UnitMemory.TroopTally);
 
 			if (this.look.NearestUnit == 0xffff || (short)this.look.HarbourDistance <= 1)
 			{

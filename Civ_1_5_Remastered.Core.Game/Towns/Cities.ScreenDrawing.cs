@@ -659,7 +659,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				this.round.ChangeBlinks = 1;
 			}
 
-			if (making >= 0 && this.Owner.World.Participants[owner].TroopTally >= 127)
+			if (making >= 0 && this.Owner.World.Participants[owner].TroopTally >= UnitMemory.ScratchTroop)
 			{
 				this.round.ChangeBlinks = 1;
 			}

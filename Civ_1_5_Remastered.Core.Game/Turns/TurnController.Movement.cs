@@ -203,7 +203,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			short troopIndex = (short)this.turn.Troop;
 
-			if (this.troops.TroopKind(participantIndex, troopIndex) >= UnitKindTable.Diplomat || this.turn.StartTerrain == MapRules.OceanTerrain)
+			if (!MovementRules.ObeysZoneOfControl(this.troops.TroopKind(participantIndex, troopIndex)) || this.turn.StartTerrain == MapRules.OceanTerrain)
 			{
 				return false;
 			}
@@ -227,7 +227,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		{
 			short troopIndex = (short)this.turn.Troop;
 
-			if (this.troops.TroopKind(participantIndex, troopIndex) < UnitKindTable.Diplomat)
+			if (UnitKinds.IsMilitary(this.troops.TroopKind(participantIndex, troopIndex)))
 			{
 				return MoveStep.GoesOn;
 			}
@@ -768,7 +768,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 		private bool MayTreatyStop(short participantIndex, short troopIndex, short owner, short person)
 		{
-			if (this.troops.TroopKind(participantIndex, troopIndex) >= UnitKindTable.Diplomat || ((byte)this.turn.TargetImprovements & 0xf) == 0 ||
+			if (!UnitKinds.IsMilitary(this.troops.TroopKind(participantIndex, troopIndex)) || ((byte)this.turn.TargetImprovements & 0xf) == 0 ||
 				owner == participantIndex || (participantIndex != person && owner != person))
 			{
 				return false;

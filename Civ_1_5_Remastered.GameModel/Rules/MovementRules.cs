@@ -29,6 +29,15 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		public static int SeaWonderMoves(bool lighthouse, bool magellan) => (lighthouse ? 1 : 0) + (magellan ? 1 : 0);
 
 		/// <summary>
+		/// Whether a unit of a kind is held by the zone of control of foreign units: every military unit, the extra kinds
+		/// such as the Pikemen included. Only the Diplomat and the Caravan pass (before, the rule ended at the Diplomat,
+		/// kind 26, and the extra kinds after it passed freely).
+		/// </summary>
+		/// <param name="kind">Unit kind.</param>
+		/// <returns>True when the unit may not step from one tile next to a foreign unit to another.</returns>
+		public static bool ObeysZoneOfControl(int kind) => UnitKinds.IsMilitary(kind);
+
+		/// <summary>
 		/// Wraps a horizontal map coordinate across the cylindrical world boundary.
 		/// </summary>
 		/// <param name="horizontal">Raw horizontal coordinate.</param>

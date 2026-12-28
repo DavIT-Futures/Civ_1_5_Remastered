@@ -213,7 +213,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 			if (this.look.MayStay != 0 && this.troops.KindField(participantIndex, troopIndex, UnitKindTable.LandGroup) == UnitKindTable.LandUnits &&
 				free && this.Owner.UnitOperations.MayOccupyTile(participantIndex, horizontalLocation, verticalLocation) != 0 &&
-				this.troops.TroopKind(participantIndex, troopIndex) < UnitKindTable.Diplomat && this.look.Terrain != MapRules.OceanTerrain)
+				MovementRules.ObeysZoneOfControl(this.troops.TroopKind(participantIndex, troopIndex)) && this.look.Terrain != MapRules.OceanTerrain)
 			{
 				return false;
 			}

@@ -721,7 +721,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				StartUnitSupport(townIndex);
 				disbanded = false;
 
-				for (this.round.Index = 0; (short)this.round.Index < 0x80;
+				for (this.round.Index = 0; (short)this.round.Index < UnitMemory.TroopTally;
 					this.round.Index = (ushort)(this.round.Index + 1))
 				{
 					if (SupportUnit(townIndex, marker))
