@@ -440,11 +440,11 @@ const latestLinux = `${releases}/latest/download/Civ_1_5_Remastered-linux-x64.ta
   <Feature
     id="automated-settlers"
     title="Automatyczni osadnicy"
-    caption="Rozkaz A: pięć trybów automatycznych osadników."
+    caption="Rozkaz A: tryby automatycznych osadników."
     image="automated-settlers.png"
   >
     <p>
-      Rozkaz <code>A</code> (także <strong>Orders → Automate Settlers</strong>) z pięcioma trybami: tylko drogi, ulepszaj wszystko, ulepszaj bez niszczenia istniejących ulepszeń, czyść zanieczyszczenia oraz łącz miasta drogami, a później kolejami. Pracują wokół wszystkich miast albo tylko wokół najbliższego, mają literę <code>A</code> na ikonie i ulepszają teren w rozsądnej kolejności: łąka z tarczą, równina, łąka bez tarczy — najpierw droga, potem nawadnianie — a zanieczyszczenia zawsze sprzątają w pierwszej kolejności. Osadnik stojący na łące, równinie, pustyni lub rzece (z budową mostów) najpierw buduje szybką drogę. Dżunglę i bagna osuszają w łąki, ale dżungla z klejnotami zmienia się w las (dziczyzna), a bagno z ropą dostaje tylko drogę. Dwóch automatycznych osadników nigdy nie wybiera tego samego pola; wybranie jednostki wyłącza automat.
+      Rozkaz <code>A</code> (także <strong>Orders → Automate Settlers</strong>) z sześcioma trybami, wybieranymi po obszarze: tylko drogi, tylko drogi i koleje, ulepszaj wszystko, ulepszaj bez niszczenia istniejących ulepszeń, czyść zanieczyszczenia oraz łącz miasta drogami, a później kolejami. Pracują wokół wszystkich miast albo tylko wokół najbliższego, mają literę <code>A</code> na ikonie i ulepszają teren w rozsądnej kolejności: łąka z tarczą, równina, łąka bez tarczy — najpierw droga, potem nawadnianie — a zanieczyszczenia zawsze sprzątają w pierwszej kolejności. Osadnik stojący na łące, równinie, pustyni lub rzece (z budową mostów) najpierw buduje szybką drogę. Dżunglę i bagna osuszają w łąki, ale dżungla z klejnotami zmienia się w las (dziczyzna), a bagno z ropą dostaje tylko drogę. Dwóch automatycznych osadników nigdy nie wybiera tego samego pola; wybranie jednostki wyłącza automat.
     </p>
   </Feature>
 
@@ -508,6 +508,13 @@ const latestLinux = `${releases}/latest/download/Civ_1_5_Remastered-linux-x64.ta
       <strong>Akademia wojskowa</strong> (Military Academy) szkoli oficerów na epokę armat: po odkryciu <strong>Metallurgy</strong>, za 160 tarcz i 5 złota na turę, sprawia, że każda jednostka wojskowa zbudowana w jej mieście od razu ma rangę <strong>Elite</strong>, czyli 5 punktów życia i dwie dodatkowe szanse w każdej bitwie, zamiast zdobywać ją w walce. Osadnicy, dyplomaci i karawany zostają zwykłe. Komputer buduje akademie w swoich miastach z dużą produkcją, a gra DOS widzi akademię w zapisie gry jako Koszary.
     </p>
   </Feature>
+
+  <h2 id="new-in-1-12-0">Nowości w wersji 1.12.0</h2>
+  <ul class="plain-list">
+    <li><a href="#automated-settlers">Automate Settlers najpierw pyta, gdzie osadnicy mają pracować (wokół wszystkich miast albo tylko wokół najbliższego), a dopiero potem, co mają robić</a></li>
+    <li><a href="#automated-settlers">Nowy tryb automatu Tylko drogi i koleje: drogi wokół naszych miast, a po odkryciu Railroad koleje na każdej drodze, bez nawadniania i kopalń</a></li>
+    <li><a href="#pikemen">Muszkieterzy bronią się z siłą 4 zamiast 3, więc są wyraźnie lepsi od Pikinierów (obrona 3); zapisane gry zachowują oryginalną wartość</a></li>
+  </ul>
 
   <h2 id="new-in-1-11-1">Nowości w wersji 1.11.1</h2>
   <ul class="plain-list">

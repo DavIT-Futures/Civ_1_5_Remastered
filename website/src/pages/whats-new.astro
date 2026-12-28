@@ -433,11 +433,11 @@ const latestLinux = `${releases}/latest/download/Civ_1_5_Remastered-linux-x64.ta
   <Feature
     id="automated-settlers"
     title="Automated settlers"
-    caption="Order A: the five modes of automated settlers."
+    caption="Order A: the modes of automated settlers."
     image="automated-settlers.png"
   >
     <p>
-      Order <code>A</code> (also <strong>Orders → Automate Settlers</strong>) with five modes: roads only, improve everything, improve without replacing existing work, clean up pollution, and connect cities with roads and later railroads. They work around all cities or only around the nearest one, show an <code>A</code> on their icon, and develop city land in a sensible order: grassland with a shield, plains, grassland without a shield — road first, then irrigation — while pollution is always cleaned first. A settler standing on grassland, plains, desert or a river (with Bridge Building) builds the quick road first. Jungle and swamp are drained into grassland, but jungle with gems becomes forest (game) and swamp with oil only gets a road. Two automated settlers never pick the same tile; selecting the unit cancels the automation.
+      Order <code>A</code> (also <strong>Orders → Automate Settlers</strong>) with six modes, chosen after the area: roads only, roads and railroads only, improve everything, improve without replacing existing work, clean up pollution, and connect cities with roads and later railroads. They work around all cities or only around the nearest one, show an <code>A</code> on their icon, and develop city land in a sensible order: grassland with a shield, plains, grassland without a shield — road first, then irrigation — while pollution is always cleaned first. A settler standing on grassland, plains, desert or a river (with Bridge Building) builds the quick road first. Jungle and swamp are drained into grassland, but jungle with gems becomes forest (game) and swamp with oil only gets a road. Two automated settlers never pick the same tile; selecting the unit cancels the automation.
     </p>
   </Feature>
 
@@ -501,6 +501,13 @@ const latestLinux = `${releases}/latest/download/Civ_1_5_Remastered-linux-x64.ta
       The <strong>Military Academy</strong> trains officers for the age of the cannon: with <strong>Metallurgy</strong>, for 160 shields and 5 gold a turn, it makes every military unit built in its city start as an <strong>Elite</strong> unit, with 5 hit points and two second chances in each battle, instead of having to earn that rank in combat. Settlers, diplomats and caravans stay as they are. The computer builds academies in its productive cities, and the DOS game sees one in a saved game as Barracks.
     </p>
   </Feature>
+
+  <h2 id="new-in-1-12-0">New in version 1.12.0</h2>
+  <ul class="plain-list">
+    <li><a href="#automated-settlers">Automate Settlers asks first where the settlers work (around all cities or only around the nearest one), then what they do</a></li>
+    <li><a href="#automated-settlers">New automation mode Roads and railroads only: roads around our cities, then railroads on every road once Railroad is known, with no irrigation or mines</a></li>
+    <li><a href="#pikemen">Musketeers defend with 4 instead of 3, so they stay a clear step up from Pikemen (defence 3); saved games keep the original value</a></li>
+  </ul>
 
   <h2 id="new-in-1-11-1">New in version 1.11.1</h2>
   <ul class="plain-list">
