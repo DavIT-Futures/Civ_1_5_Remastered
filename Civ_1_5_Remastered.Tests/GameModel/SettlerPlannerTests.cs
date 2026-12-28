@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 using Civ_1_5_Remastered.GameModel.Rules;
 using Civ_1_5_Remastered.GameModel.State;
@@ -37,6 +38,37 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 
 			map.Improvements[5, 5] = SettlerPlanner.CityBit | SettlerPlanner.RoadBit;
 			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+		}
+
+		[Fact]
+		public void ForeignLandKeepsTilesNearerToOurCity()
+		{
+			Point own = new Point(10, 10);
+			Point foreign = new Point(13, 10);
+			HashSet<Point> land = SettlerPlanner.ForeignLand(new[] { own }, new[] { foreign });
+
+			Assert.Contains(foreign, land);
+			Assert.Contains(new Point(14, 10), land);
+			Assert.Contains(new Point(12, 10), land);
+			Assert.Contains(new Point(12, 12), land);
+			Assert.DoesNotContain(new Point(11, 10), land);
+		}
+
+		[Fact]
+		public void PlanSkipsForeignLand()
+		{
+			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);
+			Point own = new Point(10, 10);
+			Point foreign = new Point(13, 10);
+			map.Improvements[own.X, own.Y] = SettlerPlanner.CityBit;
+			map.Improvements[foreign.X, foreign.Y] = SettlerPlanner.CityBit;
+			HashSet<Point> land = SettlerPlanner.ForeignLand(new[] { own }, new[] { foreign });
+
+			(Point Tile, SettlerWork Work)? plan = SettlerPlanner.Plan(SettlerAutomation.RoadsOnly, map, new Point(12, 10), new[] { own },
+				new HashSet<Point>(), true, false, null, land);
+
+			Assert.NotNull(plan);
+			Assert.DoesNotContain(plan.Value.Tile, land);
 		}
 
 		[Fact]

@@ -170,6 +170,43 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 			}
 		}
 
+		/// <summary>
+		/// Land of foreign cities, where automated settlers neither go nor work: the city tiles themselves and
+		/// the tiles of their working area. A tile that lies in the area of both one of our cities and a foreign
+		/// city counts as ours only when our city is strictly nearer.
+		/// </summary>
+		public static HashSet<Point> ForeignLand(IReadOnlyList<Point> ownCities, IReadOnlyList<Point> foreignCities)
+		{
+			HashSet<Point> land = new HashSet<Point>();
+
+			foreach (Point foreign in foreignCities)
+			{
+				land.Add(foreign);
+
+				foreach (Point tile in CityArea(foreign))
+				{
+					int foreignDistance = Distance(tile, foreign);
+					bool ours = false;
+
+					foreach (Point own in ownCities)
+					{
+						if (Distance(tile, own) < foreignDistance)
+						{
+							ours = true;
+							break;
+						}
+					}
+
+					if (!ours)
+					{
+						land.Add(tile);
+					}
+				}
+			}
+
+			return land;
+		}
+
 		public static int Distance(Point first, Point second)
 		{
 			int horizontal = Math.Abs(first.X - second.X);
@@ -183,7 +220,8 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		/// </summary>
 		/// <returns>The tile and the work to do there, or <c>null</c> when there is nothing left to do.</returns>
 		public static (Point Tile, SettlerWork Work)? Plan(SettlerAutomation mode, ISettlerMap map, Point settler, IReadOnlyList<Point> cities,
-			ICollection<Point> reserved, bool knowsBridge, bool knowsRailroad, ICollection<Point>? connectionPath = null)
+			ICollection<Point> reserved, bool knowsBridge, bool knowsRailroad, ICollection<Point>? connectionPath = null,
+			ICollection<Point>? foreignLand = null)
 		{
 			int continent = map.Continent(settler.X, settler.Y);
 			HashSet<Point> candidates = new HashSet<Point>();
@@ -209,6 +247,11 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 						candidates.Add(tile);
 					}
 				}
+			}
+
+			if (foreignLand != null)
+			{
+				candidates.ExceptWith(foreignLand);
 			}
 
 			if (candidates.Contains(settler) && QuickRoadHere(mode, map, settler, knowsBridge) &&

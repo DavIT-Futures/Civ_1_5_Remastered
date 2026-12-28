@@ -6,10 +6,6 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 	{
 		private const int AutomationTriesPerTurn = 6;
 
-		private readonly Dictionary<(short Participant, short Troop), int> automationTries = new Dictionary<(short Participant, short Troop), int>();
-		private readonly Dictionary<int, List<Point>> connectionPaths = new Dictionary<int, List<Point>>();
-		private int automationRound = -1;
-
 		/// <summary>Modes in the order of the automation menu (the numbers saved in the .EXT file stay as they were).</summary>
 		private static readonly SettlerAutomation[] AutomationMenuModes =
 		{
@@ -20,6 +16,10 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			SettlerAutomation.CleanPollution,
 			SettlerAutomation.ConnectCities,
 		};
+
+		private readonly Dictionary<(short Participant, short Troop), int> automationTries = new Dictionary<(short Participant, short Troop), int>();
+		private readonly Dictionary<int, List<Point>> connectionPaths = new Dictionary<int, List<Point>>();
+		private int automationRound = -1;
 
 		private bool IsAutomatedSettler(short participantIndex, short troopIndex) =>
 			troopIndex < UnitMemory.TroopTally &&
@@ -109,14 +109,19 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			GameSettlerMap map = new GameSettlerMap(this.Owner, this.Tables);
 			List<Point> cities = new List<Point>();
+			List<Point> foreignCities = new List<Point>();
 
 			foreach (City town in this.Owner.World.Towns)
 			{
-				if (town.ConditionMarker != 0xff && town.ParticipantIndex == participantIndex)
+				if (town.ConditionMarker == 0xff)
 				{
-					cities.Add(town.Place);
+					continue;
 				}
+
+				(town.ParticipantIndex == participantIndex ? cities : foreignCities).Add(town.Place);
 			}
+
+			HashSet<Point> foreignLand = SettlerPlanner.ForeignLand(cities, foreignCities);
 
 			int homeIndex = this.Owner.World.Extras.AutomationTown(participantIndex, troopIndex, 0);
 			Point? home = null;
@@ -162,7 +167,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 
 			(Point Tile, SettlerWork Work)? plan = SettlerPlanner.Plan(mode, map, settler, cities, ReservedSettlerTiles(participantIndex, troopIndex),
-				knowsBridge, knowsRailroad, path);
+				knowsBridge, knowsRailroad, path, foreignLand);
 
 			if (plan == null)
 			{
