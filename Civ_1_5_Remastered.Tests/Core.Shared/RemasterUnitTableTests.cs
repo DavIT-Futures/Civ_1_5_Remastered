@@ -19,6 +19,13 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 		public void SavedGamesKeepTheOriginalChariotTechnology(int loaded, int saved) =>
 			Assert.Equal(saved, RemasterUnitTable.SavedChariotTechnology(loaded));
 
+		[Theory]
+		[InlineData(LandUnitRules.OriginalMusketeersDefence, LandUnitRules.OriginalMusketeersDefence)]
+		[InlineData(LandUnitRules.MusketeersDefence, LandUnitRules.OriginalMusketeersDefence)]
+		[InlineData(5, 5)]
+		public void SavedGamesKeepTheOriginalMusketeersDefence(int loaded, int saved) =>
+			Assert.Equal(saved, RemasterUnitTable.SavedMusketeersDefence(loaded));
+
 		[Fact]
 		public void TheChariotNeedsMonarchyAndSavesKeepTheWheel()
 		{
@@ -29,12 +36,14 @@ namespace Civ_1_5_Remastered.Tests.Core.Shared
 
 			Assert.Equal(LandUnitRules.Monarchy, RemasterUnitTable.ChariotTechnology(tables));
 			Assert.Equal(ShipRules.FrigatePrice, RemasterUnitTable.FrigatePrice(tables));
+			Assert.Equal(LandUnitRules.MusketeersDefence, RemasterUnitTable.MusketeersDefence(tables));
 			Assert.Equal(RemasterUnitTable.Original, RemasterUnitTable.Saved(loaded));
 
 			RemasterUnitTable.Restore(tables, RemasterUnitTable.Saved(loaded));
 
 			Assert.Equal(LandUnitRules.TheWheel, RemasterUnitTable.ChariotTechnology(tables));
 			Assert.Equal(RemasterUnitTable.OriginalFrigatePrice, RemasterUnitTable.FrigatePrice(tables));
+			Assert.Equal(LandUnitRules.OriginalMusketeersDefence, RemasterUnitTable.MusketeersDefence(tables));
 		}
 	}
 }

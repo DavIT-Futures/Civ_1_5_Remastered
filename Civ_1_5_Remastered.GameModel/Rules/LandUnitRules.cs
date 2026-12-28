@@ -16,5 +16,15 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		/// against the first defenders.
 		/// </summary>
 		public const int ChariotTechnology = Monarchy;
+
+		public const int Musketeers = UnitKinds.Musketeers;
+
+		/// <summary>Defence of the Musketeers in the original game.</summary>
+		public const int OriginalMusketeersDefence = 3;
+
+		/// <summary>
+		/// The Musketeers defend with 4 instead of 3: the Pikemen they make obsolete already defend with 3.
+		/// </summary>
+		public const int MusketeersDefence = 4;
 	}
 }

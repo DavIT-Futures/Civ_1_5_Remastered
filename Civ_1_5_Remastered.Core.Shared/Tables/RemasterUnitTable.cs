@@ -13,16 +13,17 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 		public const int OriginalFrigatePrice = 4;
 
 		/// <summary>Values of the original game, which saved games keep.</summary>
-		public static readonly OriginalUnitValues Original = new OriginalUnitValues(OriginalFrigatePrice, LandUnitRules.TheWheel);
+		public static readonly OriginalUnitValues Original = new OriginalUnitValues(OriginalFrigatePrice, LandUnitRules.TheWheel, LandUnitRules.OriginalMusketeersDefence);
 
 		/// <summary>Applies the remastered values.</summary>
 		/// <returns>The values the table held before (the values of the loaded game).</returns>
 		public static OriginalUnitValues Apply(GameTables tables)
 		{
-			OriginalUnitValues previous = new OriginalUnitValues(FrigatePrice(tables), ChariotTechnology(tables));
+			OriginalUnitValues previous = new OriginalUnitValues(FrigatePrice(tables), ChariotTechnology(tables), MusketeersDefence(tables));
 
 			SetFrigatePrice(tables, ShipRules.FrigatePrice);
 			SetChariotTechnology(tables, LandUnitRules.ChariotTechnology);
+			SetMusketeersDefence(tables, LandUnitRules.MusketeersDefence);
 
 			return previous;
 		}
@@ -32,11 +33,13 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 		{
 			SetFrigatePrice(tables, values.FrigatePrice);
 			SetChariotTechnology(tables, values.ChariotTechnology);
+			SetMusketeersDefence(tables, values.MusketeersDefence);
 		}
 
 		/// <summary>The values to keep in a saved game for a table loaded with <paramref name="loaded"/>.</summary>
 		public static OriginalUnitValues Saved(OriginalUnitValues loaded) =>
-			new OriginalUnitValues(SavedPrice(loaded.FrigatePrice), SavedChariotTechnology(loaded.ChariotTechnology));
+			new OriginalUnitValues(SavedPrice(loaded.FrigatePrice), SavedChariotTechnology(loaded.ChariotTechnology),
+				SavedMusketeersDefence(loaded.MusketeersDefence));
 
 		/// <summary>The value to keep in a saved game for a table loaded with <paramref name="loadedPrice"/>.</summary>
 		public static int SavedPrice(int loadedPrice) => loadedPrice == ShipRules.FrigatePrice ? OriginalFrigatePrice : loadedPrice;
@@ -44,6 +47,10 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 		/// <summary>The value to keep in a saved game for a table loaded with <paramref name="loadedTechnology"/>.</summary>
 		public static int SavedChariotTechnology(int loadedTechnology) =>
 			loadedTechnology == LandUnitRules.ChariotTechnology ? LandUnitRules.TheWheel : loadedTechnology;
+
+		/// <summary>The value to keep in a saved game for a table loaded with <paramref name="loadedDefence"/>.</summary>
+		public static int SavedMusketeersDefence(int loadedDefence) =>
+			loadedDefence == LandUnitRules.MusketeersDefence ? LandUnitRules.OriginalMusketeersDefence : loadedDefence;
 
 		public static int FrigatePrice(GameTables tables) => Word(tables, Place(ShipRules.Frigate, UnitKindTable.Price));
 
@@ -53,6 +60,11 @@ namespace Civ_1_5_Remastered.Core.Shared.Tables
 
 		public static void SetChariotTechnology(GameTables tables, int technology) =>
 			SetWord(tables, Place(LandUnitRules.Chariot, UnitKindTable.Technology), technology);
+
+		public static int MusketeersDefence(GameTables tables) => Word(tables, Place(LandUnitRules.Musketeers, UnitKindTable.GuardPower));
+
+		public static void SetMusketeersDefence(GameTables tables, int defence) =>
+			SetWord(tables, Place(LandUnitRules.Musketeers, UnitKindTable.GuardPower), defence);
 
 		private static int Word(GameTables tables, int place) => tables.Content[place] | (tables.Content[place + 1] << 8);
 
