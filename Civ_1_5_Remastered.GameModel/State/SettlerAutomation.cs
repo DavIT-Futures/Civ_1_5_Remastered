@@ -9,5 +9,6 @@ namespace Civ_1_5_Remastered.GameModel.State
 		ImproveKeepExisting = 3,
 		CleanPollution = 4,
 		ConnectCities = 5,
+		RoadsAndRailroads = 6,
 	}
 }

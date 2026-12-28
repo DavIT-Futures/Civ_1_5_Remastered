@@ -18,6 +18,28 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		}
 
 		[Fact]
+		public void RoadsAndRailroadsBuildsRoadsThenRailroadsOnly()
+		{
+			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);
+
+			Assert.Equal(SettlerWork.Road, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+
+			map.Improvements[5, 5] = SettlerPlanner.RoadBit;
+			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, false, false));
+			Assert.Equal(SettlerWork.Railroad, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+
+			map.Improvements[5, 5] = SettlerPlanner.PollutionBit;
+			Assert.Equal(SettlerWork.Road, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+
+			map.Improvements[5, 5] = 0;
+			map.Terrain[5, 5] = SettlerPlanner.Hills;
+			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+
+			map.Improvements[5, 5] = SettlerPlanner.CityBit | SettlerPlanner.RoadBit;
+			Assert.Equal(SettlerWork.None, SettlerPlanner.DesiredWork(SettlerAutomation.RoadsAndRailroads, map, 5, 5, true, true, false));
+		}
+
+		[Fact]
 		public void ImproveAllReplacesButKeepExistingDoesNot()
 		{
 			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);

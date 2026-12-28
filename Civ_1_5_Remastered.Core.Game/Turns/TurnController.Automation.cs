@@ -10,6 +10,17 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		private readonly Dictionary<int, List<Point>> connectionPaths = new Dictionary<int, List<Point>>();
 		private int automationRound = -1;
 
+		/// <summary>Modes in the order of the automation menu (the numbers saved in the .EXT file stay as they were).</summary>
+		private static readonly SettlerAutomation[] AutomationMenuModes =
+		{
+			SettlerAutomation.RoadsOnly,
+			SettlerAutomation.RoadsAndRailroads,
+			SettlerAutomation.ImproveAll,
+			SettlerAutomation.ImproveKeepExisting,
+			SettlerAutomation.CleanPollution,
+			SettlerAutomation.ConnectCities,
+		};
+
 		private bool IsAutomatedSettler(short participantIndex, short troopIndex) =>
 			troopIndex < UnitMemory.TroopTally &&
 			this.troops.Pull(participantIndex, troopIndex, UnitMemory.Kind) == 0 &&
@@ -33,24 +44,14 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				return;
 			}
 
-			string text = "Automate Settlers:\n Build roads only\n Improve everything\n Improve, keep existing work\n" +
-				" Clean up pollution\n Connect cities (roads, railroads)\n";
-
-			Menu.DisabledLines = 0;
-			ushort choice = this.Owner.Dialogs.ShowMenu(text, 72, 40, 1);
-
-			if (choice == 0xffff || choice > 4)
-			{
-				return;
-			}
-
+			// First where the settlers work, then what they do there.
 			int townIndex = RemasterExtras.Anywhere;
 			short nearest = NearestOwnTown(participantIndex, troopIndex);
 
 			if (nearest >= 0)
 			{
 				string city = this.Owner.World.TownLabels[this.Owner.World.Towns[nearest].LabelIndex].Split('\0')[0].Trim();
-				string where = "Where should they work?\n Around all our cities\n Only around " + city + "\n";
+				string where = "Automate Settlers. Where?\n Around all our cities\n Only around " + city + "\n";
 
 				Menu.DisabledLines = 0;
 				ushort area = this.Owner.Dialogs.ShowMenu(where, 72, 40, 1);
@@ -63,7 +64,18 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				townIndex = area == 1 ? nearest : RemasterExtras.Anywhere;
 			}
 
-			this.Owner.World.Extras.AssignAutomation(participantIndex, troopIndex, 0, (SettlerAutomation)(choice + 1), townIndex);
+			string text = "Automate Settlers:\n Build roads only\n Roads and railroads only\n Improve everything\n" +
+				" Improve, keep existing work\n Clean up pollution\n Connect cities (roads, railroads)\n";
+
+			Menu.DisabledLines = 0;
+			ushort choice = this.Owner.Dialogs.ShowMenu(text, 72, 40, 1);
+
+			if (choice == 0xffff || choice >= AutomationMenuModes.Length)
+			{
+				return;
+			}
+
+			this.Owner.World.Extras.AssignAutomation(participantIndex, troopIndex, 0, AutomationMenuModes[choice], townIndex);
 			this.automationTries.Remove((participantIndex, troopIndex));
 		}
 

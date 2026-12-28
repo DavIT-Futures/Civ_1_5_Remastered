@@ -220,8 +220,8 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					this.Owner.HelpSystem.ShowNotePopup("--- Remastered Keys ---",
 						"F12  War Advisor: 1-6 details,\n" +
 						"     T talks to a ruler (embassy)\n" +
-						"a    Automate Settlers (5 modes,\n" +
-						"     all cities or one city)\n" +
+						"a    Automate Settlers (all cities\n" +
+						"     or one city, then 6 modes)\n" +
 						"e    Upgrade unit for gold, up to\n" +
 						"     3 tiles from a city\n" +
 						"Q    City screen: production queue\n" +

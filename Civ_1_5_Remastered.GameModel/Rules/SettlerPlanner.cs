@@ -76,6 +76,11 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				}
 			}
 
+			if (mode == SettlerAutomation.RoadsAndRailroads)
+			{
+				return RoadsAndRailroadsWork(map, terrain, improvements, horizontalLocation, verticalLocation, knowsRailroad);
+			}
+
 			if ((mode == SettlerAutomation.RoadsOnly || improve) && (improvements & RoadBit) == 0 &&
 				(GainsFromRoad(terrain) || (terrain == Swamp && map.HasSpecialResource(horizontalLocation, verticalLocation))))
 			{
@@ -89,7 +94,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		{
 			SettlerWork.CleanPollution => PollutionPriority,
 			SettlerWork.Irrigate or SettlerWork.Mine => TerrainPriority,
-			SettlerWork.Road => mode == SettlerAutomation.ConnectCities || mode == SettlerAutomation.RoadsOnly ? ConnectRoadPriority : RoadPriority,
+			SettlerWork.Road => mode is SettlerAutomation.ConnectCities or SettlerAutomation.RoadsOnly or SettlerAutomation.RoadsAndRailroads ? ConnectRoadPriority : RoadPriority,
 			SettlerWork.Railroad => ConnectRailPriority,
 			_ => 0,
 		};
@@ -100,7 +105,8 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		/// </summary>
 		public static bool QuickRoadHere(SettlerAutomation mode, ISettlerMap map, Point settler, bool knowsBridge)
 		{
-			if (mode is not (SettlerAutomation.RoadsOnly or SettlerAutomation.ImproveAll or SettlerAutomation.ImproveKeepExisting or SettlerAutomation.ConnectCities))
+			if (mode is not (SettlerAutomation.RoadsOnly or SettlerAutomation.RoadsAndRailroads or SettlerAutomation.ImproveAll or
+				SettlerAutomation.ImproveKeepExisting or SettlerAutomation.ConnectCities))
 			{
 				return false;
 			}
@@ -510,6 +516,29 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 			}
 
 			return candidates;
+		}
+
+		/// <summary>
+		/// "Roads and railroads only": a road on every tile that gains trade from it (and on swamp with oil),
+		/// then, once Railroad is known, a railroad on every tile around the cities that has a road.
+		/// Irrigation, mines and pollution are left alone.
+		/// </summary>
+		private static SettlerWork RoadsAndRailroadsWork(ISettlerMap map, int terrain, int improvements, int horizontalLocation, int verticalLocation,
+			bool knowsRailroad)
+		{
+			if ((improvements & CityBit) != 0)
+			{
+				return SettlerWork.None;
+			}
+
+			if ((improvements & RoadBit) == 0)
+			{
+				return GainsFromRoad(terrain) || (terrain == Swamp && map.HasSpecialResource(horizontalLocation, verticalLocation))
+					? SettlerWork.Road
+					: SettlerWork.None;
+			}
+
+			return knowsRailroad && (improvements & RailroadBit) == 0 ? SettlerWork.Railroad : SettlerWork.None;
 		}
 
 		private static SettlerWork RoadOrRailroad(int terrain, int improvements, bool knowsBridge, bool knowsRailroad)
