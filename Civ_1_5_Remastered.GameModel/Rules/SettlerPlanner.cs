@@ -260,9 +260,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				return (settler, SettlerWork.Road);
 			}
 
-			(Point Tile, SettlerWork Work)? best = null;
-			int bestScore = int.MinValue;
-			int bestDistance = int.MaxValue;
+			List<(Point Tile, SettlerWork Work, int Score, int Distance)> choices = new List<(Point Tile, SettlerWork Work, int Score, int Distance)>();
 
 			foreach (Point tile in candidates)
 			{
@@ -279,17 +277,38 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				}
 
 				int distance = Distance(settler, tile);
-				int score = Priority(work, mode) + TileBonus(mode, map, tile) - (DistancePenalty * distance);
+				choices.Add((tile, work, Priority(work, mode) + TileBonus(mode, map, tile) - (DistancePenalty * distance), distance));
+			}
 
-				if (score > bestScore || (score == bestScore && distance < bestDistance))
+			// Best score first, the nearer tile among equal scores.
+			choices.Sort((first, second) => first.Score != second.Score ? second.Score.CompareTo(first.Score) : first.Distance.CompareTo(second.Distance));
+
+			foreach ((Point tile, SettlerWork work, int _, int _) in choices)
+			{
+				if (foreignLand == null || foreignLand.Count == 0 || ReachableAvoiding(map, settler, tile, foreignLand))
 				{
-					best = (tile, work);
-					bestScore = score;
-					bestDistance = distance;
+					return (tile, work);
 				}
 			}
 
-			return best;
+			return null;
+		}
+
+		/// <summary>
+		/// Whether a settler can walk over land from <paramref name="start"/> to <paramref name="goal"/>
+		/// without stepping on any of the <paramref name="avoided"/> tiles (the land of foreign cities).
+		/// </summary>
+		public static bool ReachableAvoiding(ISettlerMap map, Point start, Point goal, ICollection<Point> avoided)
+		{
+			if (start == goal)
+			{
+				return true;
+			}
+
+			int StepCost(Point from, Point to) =>
+				(to != goal && avoided.Contains(to)) || map.Terrain(to.X, to.Y) == MapRules.OceanTerrain ? GotoPathfinder.Impassable : 1;
+
+			return GotoPathfinder.FindRoute(start, goal, StepCost).Count > 0;
 		}
 
 		/// <summary>

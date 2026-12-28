@@ -294,9 +294,18 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 			bool europe = EuropeMap.Played(this.Owner.World.Extras.World);
 
+			// Automated Settlers never walk through the land of a foreign city.
+			bool automated = kind == 0 && this.Owner.World.Extras.AutomationMode(participantIndex, troopIndex, 0) != SettlerAutomation.None;
+			HashSet<System.Drawing.Point>? foreignLand = automated ? Turns.GameSettlerMap.ForeignLand(this.Owner, participantIndex) : null;
+
 			int GotoStepCost(System.Drawing.Point from, System.Drawing.Point to)
 			{
 				if (europe && EuropeMap.CrossesEdge(from.X, to.X))
+				{
+					return GotoPathfinder.Impassable;
+				}
+
+				if (foreignLand != null && to != goal && foreignLand.Contains(to))
 				{
 					return GotoPathfinder.Impassable;
 				}
@@ -349,9 +358,10 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 
 			List<System.Drawing.Point> route = GotoPathfinder.FindRoute(start, goal, GotoStepCost);
 
-			if (route.Count == 0 && coastal)
+			if (route.Count == 0 && (coastal || automated))
 			{
 				// No safe coastal route: stop instead of letting the original search lead the Trireme out to sea.
+				// Automated Settlers stop as well rather than cross foreign land; they pick other work next time.
 				this.Troops.AssignAt(troop, UnitMemory.TravelHeading, 0xff);
 				this.Troops.AssignAt(troop, UnitMemory.TravelHorizontal, 0xff);
 				direction = 0xffff;

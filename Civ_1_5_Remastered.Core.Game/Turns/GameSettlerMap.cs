@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Civ_1_5_Remastered.Core.Game.Turns
 {
 	internal sealed class GameSettlerMap : ISettlerMap
@@ -9,6 +11,23 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		{
 			this.owner = owner;
 			this.tables = tables;
+		}
+
+		/// <summary>The land of the cities of other civilizations, see <see cref="SettlerPlanner.ForeignLand"/>.</summary>
+		public static HashSet<Point> ForeignLand(IGameEngine owner, short participantIndex)
+		{
+			List<Point> own = new List<Point>();
+			List<Point> foreign = new List<Point>();
+
+			foreach (City town in owner.World.Towns)
+			{
+				if (town.ConditionMarker != 0xff)
+				{
+					(town.ParticipantIndex == participantIndex ? own : foreign).Add(town.Place);
+				}
+			}
+
+			return SettlerPlanner.ForeignLand(own, foreign);
 		}
 
 		public int Terrain(int horizontalLocation, int verticalLocation) => this.owner.MapOperations.ObtainTerrainType(horizontalLocation, verticalLocation);

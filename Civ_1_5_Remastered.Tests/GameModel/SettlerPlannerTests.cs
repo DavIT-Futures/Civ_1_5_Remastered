@@ -72,6 +72,22 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		}
 
 		[Fact]
+		public void ReachableAvoidingDoesNotCrossForeignLand()
+		{
+			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);
+			Point goal = new Point(20, 20);
+			HashSet<Point> ring = new HashSet<Point>(SettlerPlanner.CityArea(goal));
+			ring.Remove(goal);
+
+			Assert.False(SettlerPlanner.ReachableAvoiding(map, new Point(10, 10), goal, ring));
+			Assert.True(SettlerPlanner.ReachableAvoiding(map, new Point(10, 10), new Point(15, 10), ring));
+
+			ring.Remove(new Point(18, 20));
+			ring.Remove(new Point(19, 20));
+			Assert.True(SettlerPlanner.ReachableAvoiding(map, new Point(10, 10), goal, ring));
+		}
+
+		[Fact]
 		public void ImproveAllReplacesButKeepExistingDoesNot()
 		{
 			FakeSettlerMap map = new FakeSettlerMap(SettlerPlanner.Grassland);

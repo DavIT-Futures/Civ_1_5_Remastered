@@ -109,19 +109,16 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			GameSettlerMap map = new GameSettlerMap(this.Owner, this.Tables);
 			List<Point> cities = new List<Point>();
-			List<Point> foreignCities = new List<Point>();
 
 			foreach (City town in this.Owner.World.Towns)
 			{
-				if (town.ConditionMarker == 0xff)
+				if (town.ConditionMarker != 0xff && town.ParticipantIndex == participantIndex)
 				{
-					continue;
+					cities.Add(town.Place);
 				}
-
-				(town.ParticipantIndex == participantIndex ? cities : foreignCities).Add(town.Place);
 			}
 
-			HashSet<Point> foreignLand = SettlerPlanner.ForeignLand(cities, foreignCities);
+			HashSet<Point> foreignLand = GameSettlerMap.ForeignLand(this.Owner, participantIndex);
 
 			int homeIndex = this.Owner.World.Extras.AutomationTown(participantIndex, troopIndex, 0);
 			Point? home = null;
