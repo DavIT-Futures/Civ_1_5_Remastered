@@ -10,7 +10,7 @@ const latestMacArm = `${releases}/latest/download/Civ_1_5_Remastered-macos-arm64
 const latestMacIntel = `${releases}/latest/download/Civ_1_5_Remastered-macos-x64.tar.gz`;
 const search = 'https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org';
 
-const versions = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.7.1', '1.7.2', '1.7.3', '1.7.4', '1.7.5', '1.7.6', '1.7.7', '1.7.8', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.11.1', '1.12.0', '1.12.1'];
+const versions = ['1.0.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.7.1', '1.7.4', '1.7.6', '1.7.7', '1.7.8', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.12.1'];
 
 const changes = [
   { since: '1.0.0', id: 'unit-health', text: 'Units have health, battles in rounds' },
@@ -26,11 +26,11 @@ const changes = [
   { since: '1.0.0', id: 'random-numbers', text: 'Better random numbers' },
   { since: '1.0.0', id: 'smaller-fixes', text: 'Dissolving pictures: title logo, new buildings, palace, replay' },
   { since: '1.0.0', id: 'smaller-fixes', text: 'Maximized window, F11 for full screen' },
-  { since: '1.1.0', id: 'wonders', text: 'Wonders never become obsolete' },
-  { since: '1.1.0', id: 'boarding', text: 'Boarding a ship ends the moves' },
-  { since: '1.1.0', id: 'missing-files', text: 'Help when the game files are missing' },
-  { since: '1.2.0', id: 'upgrades', text: 'Upgrade units for gold, also in the Civilopedia' },
-  { since: '1.2.0', id: 'smaller-fixes', text: 'Smaller download: 20 MB instead of 46 MB' },
+  { since: '1.3.0', id: 'wonders', text: 'Wonders never become obsolete' },
+  { since: '1.3.0', id: 'boarding', text: 'Boarding a ship ends the moves' },
+  { since: '1.3.0', id: 'missing-files', text: 'Help when the game files are missing' },
+  { since: '1.3.0', id: 'upgrades', text: 'Upgrade units for gold, also in the Civilopedia' },
+  { since: '1.3.0', id: 'smaller-fixes', text: 'Smaller download: 20 MB instead of 46 MB' },
   { since: '1.3.0', id: 'city-projects', text: 'Continuous city projects: Wealth, Research, and Food (50% shields conversion)' },
   { since: '1.3.0', id: 'city-projects', text: 'Resource quantity badges centered on city screen resource icons' },
   { since: '1.3.0', id: 'city-projects', text: 'Occupied vs free yield split for food and shields (e.g. 20/2, 3/8)' },
@@ -63,16 +63,16 @@ const changes = [
   { since: '1.7.1', id: 'larger-map', text: 'Larger map window: View → Map shows up to 50×36 tiles (4× more map at 30×24)' },
   { since: '1.7.1', id: 'larger-map', text: 'Screens, messages and the list of units are drawn centred over the larger map' },
   { since: '1.7.1', id: 'larger-map', text: 'Fixes for the larger map: Load Game, Save Game, new buildings, audiences, unit list' },
-  { since: '1.7.2', id: 'leader-portraits', text: 'Own portraits of Casimir and Tokugawa in audiences' },
-  { since: '1.7.2', id: 'leader-portraits', text: 'Casimir dresses for the scenery: 7 outfits by government and era' },
-  { since: '1.7.3', id: 'leader-portraits', text: 'The computer plays Poland in every game you do not play it' },
-  { since: '1.7.3', id: 'leader-portraits', text: 'A destroyed Poland comes back once as Japan' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Own portraits of Casimir and Tokugawa in audiences' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Casimir dresses for the scenery: 7 outfits by government and era' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'The computer plays Poland in every game you do not play it' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'A destroyed Poland comes back once as Japan' },
   { since: '1.7.4', id: 'europe-map', text: 'EUROPE in the main menu: a fixed map of Europe with a rich New World' },
-  { since: '1.7.5', id: 'europe-map', text: 'Europe: a richer New World (villages, resources); the map does not wrap' },
+  { since: '1.7.6', id: 'europe-map', text: 'Europe: a richer New World (villages, resources); the map does not wrap' },
   { since: '1.7.6', id: 'europe-map', text: 'Europe: mountains at the end of the world, Greenland, a larger New World' },
   { since: '1.12.1', id: 'new-in-1-12-1', text: 'Automated Settlers keep out of the land of foreign cities and never walk through it' },
   { since: '1.12.0', id: 'new-in-1-12-0', text: 'Settlers: first where, then what; new mode Roads and railroads only; Musketeers defend with 4' },
-  { since: '1.11.1', id: 'new-in-1-11-1', text: 'Units from 128 up are supported by their city; Pikemen obey the zone of control' },
+  { since: '1.12.0', id: 'new-in-1-11-1', text: 'Units from 128 up are supported by their city; Pikemen obey the zone of control' },
   { since: '1.11.0', id: 'new-in-1-11-0', text: 'Computer explores the sea with a Sail and settles new lands; 254 units per civilization' },
   { since: '1.10.0', id: 'new-in-1-10-0', text: 'New improvement Military Academy (units start as Elite); upgrade units up to 3 tiles from a city' },
   { since: '1.9.0', id: 'new-in-1-9-0', text: 'New sound modes 8 (MIDI) and 9 (SoundFont); computer sieges and settlers that improve the land' },

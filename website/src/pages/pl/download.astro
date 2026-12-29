@@ -10,7 +10,7 @@ const latestMacArm = `${releases}/latest/download/Civ_1_5_Remastered-macos-arm64
 const latestMacIntel = `${releases}/latest/download/Civ_1_5_Remastered-macos-x64.tar.gz`;
 const search = 'https://www.google.com/search?q=CIVILIZATION.zip+Civilization+1991+DOS+archive.org';
 
-const versions = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.7.1', '1.7.2', '1.7.3', '1.7.4', '1.7.5', '1.7.6', '1.7.7', '1.7.8', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.11.1', '1.12.0', '1.12.1'];
+const versions = ['1.0.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.7.1', '1.7.4', '1.7.6', '1.7.7', '1.7.8', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.12.1'];
 
 const changes = [
   { since: '1.0.0', id: 'unit-health', text: 'Paski zdrowia jednostek, bitwy w rundach' },
@@ -26,11 +26,11 @@ const changes = [
   { since: '1.0.0', id: 'random-numbers', text: 'Nowoczesny generator liczb losowych' },
   { since: '1.0.0', id: 'smaller-fixes', text: 'Płynne przejścia grafik (rozpuszczanie): logo, budynki, pałac, powtórka' },
   { since: '1.0.0', id: 'smaller-fixes', text: 'Zmaksymalizowane okno, F11 dla pełnego ekranu' },
-  { since: '1.1.0', id: 'wonders', text: 'Cuda świata nigdy się nie przedawniają' },
-  { since: '1.1.0', id: 'boarding', text: 'Wejście na statek kończy ruch jednostki' },
-  { since: '1.1.0', id: 'missing-files', text: 'Ekran pomocy przy braku plików oryginalnej gry' },
-  { since: '1.2.0', id: 'upgrades', text: 'Ulepszanie jednostek za złoto, także w Civilopedii' },
-  { since: '1.2.0', id: 'smaller-fixes', text: 'Mniejszy rozmiar pobierania: 20 MB zamiast 46 MB' },
+  { since: '1.3.0', id: 'wonders', text: 'Cuda świata nigdy się nie przedawniają' },
+  { since: '1.3.0', id: 'boarding', text: 'Wejście na statek kończy ruch jednostki' },
+  { since: '1.3.0', id: 'missing-files', text: 'Ekran pomocy przy braku plików oryginalnej gry' },
+  { since: '1.3.0', id: 'upgrades', text: 'Ulepszanie jednostek za złoto, także w Civilopedii' },
+  { since: '1.3.0', id: 'smaller-fixes', text: 'Mniejszy rozmiar pobierania: 20 MB zamiast 46 MB' },
   { since: '1.3.0', id: 'city-projects', text: 'Ciągłe projekty miejskie: Bogactwo, Badania i Żywność (50% konwersji tarcz)' },
   { since: '1.3.0', id: 'city-projects', text: 'Liczbowe wskaźniki surowców w oknie miasta na środku każdego surowca' },
   { since: '1.3.0', id: 'city-projects', text: 'Podział surowców żywności i produkcji na zajęte i wolne (np. 20/2, 3/8)' },
@@ -63,16 +63,16 @@ const changes = [
   { since: '1.7.1', id: 'larger-map', text: 'Większe okno mapy: View → Map pokazuje do 50×36 pól (4× więcej mapy przy 30×24)' },
   { since: '1.7.1', id: 'larger-map', text: 'Ekrany, komunikaty i lista jednostek rysowane na środku nad większą mapą' },
   { since: '1.7.1', id: 'larger-map', text: 'Poprawki większej mapy: Load Game, Save Game, nowe budynki, audiencje, lista jednostek' },
-  { since: '1.7.2', id: 'leader-portraits', text: 'Własne portrety Kazimierza i Tokugawy na audiencjach' },
-  { since: '1.7.2', id: 'leader-portraits', text: 'Kazimierz ubiera się do tła: 7 strojów według ustroju i epoki' },
-  { since: '1.7.3', id: 'leader-portraits', text: 'Komputer gra Polską w każdej grze, w której nie grasz nią Ty' },
-  { since: '1.7.3', id: 'leader-portraits', text: 'Zniszczona Polska odradza się raz jako Japonia' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Własne portrety Kazimierza i Tokugawy na audiencjach' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Kazimierz ubiera się do tła: 7 strojów według ustroju i epoki' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Komputer gra Polską w każdej grze, w której nie grasz nią Ty' },
+  { since: '1.7.4', id: 'leader-portraits', text: 'Zniszczona Polska odradza się raz jako Japonia' },
   { since: '1.7.4', id: 'europe-map', text: 'EUROPE w menu głównym: stała mapa Europy z bogatym Nowym Światem' },
-  { since: '1.7.5', id: 'europe-map', text: 'Europa: bogatszy Nowy Świat (wioski, zasoby); mapa się nie zawija' },
+  { since: '1.7.6', id: 'europe-map', text: 'Europa: bogatszy Nowy Świat (wioski, zasoby); mapa się nie zawija' },
   { since: '1.7.6', id: 'europe-map', text: 'Europa: góry na końcu świata, Grenlandia, większy Nowy Świat' },
   { since: '1.12.1', id: 'new-in-1-12-1', text: 'Automatyczni osadnicy nie pracują na terenie obcych miast i nie przechodzą przez niego' },
   { since: '1.12.0', id: 'new-in-1-12-0', text: 'Osadnicy: najpierw gdzie, potem co; nowy tryb Tylko drogi i koleje; Muszkieterzy bronią z siłą 4' },
-  { since: '1.11.1', id: 'new-in-1-11-1', text: 'Jednostki od 128 w górę utrzymuje ich miasto; Pikinierzy przestrzegają strefy kontroli' },
+  { since: '1.12.0', id: 'new-in-1-11-1', text: 'Jednostki od 128 w górę utrzymuje ich miasto; Pikinierzy przestrzegają strefy kontroli' },
   { since: '1.11.0', id: 'new-in-1-11-0', text: 'Komputer bada morze żaglowcem i zasiedla nowe lądy; 254 jednostki na cywilizację' },
   { since: '1.10.0', id: 'new-in-1-10-0', text: 'Nowy budynek Akademia wojskowa (jednostki od razu Elite); ulepszanie jednostek do 3 pól od miasta' },
   { since: '1.9.0', id: 'new-in-1-9-0', text: 'Nowe tryby dźwięku 8 (MIDI) i 9 (SoundFont); oblężenia i osadnicy komputera ulepszający teren' },
