@@ -6,6 +6,14 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		{
 			using var _ = this.Processor.Journal.Scope($"RepaintTileIfVisible({horizontalLocation}, {verticalLocation})");
 
+			// While a 320 x 200 screen (city screen, report) sits centred on an enlarged map window, the map is not
+			// shown and its tiles would land shifted by that screen's origin, past the bottom of the picture. The
+			// whole map is drawn again when it comes back.
+			if (!this.Owner.VideoCard.Wide && !this.Owner.VideoCard.ClassicOrigin.IsEmpty)
+			{
+				return;
+			}
+
 			if ((this.Owner.World.ChartSight[horizontalLocation, verticalLocation] & (ushort)(1 << this.Owner.World.PersonParticipantIndex)) != 0 ||
 				MapView.Revealed != 0)
 			{

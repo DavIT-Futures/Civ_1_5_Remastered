@@ -720,6 +720,7 @@ namespace Civ_1_5_Remastered.Imaging.Pictures
 			if (firstBox.Width > 0 && firstBox.Height > 0)
 			{
 				int picturePlace = (this.pitch * firstBox.Y) + firstBox.X;
+				int pictureEnd = this.pictureStorage.Length;
 
 				for (int index = 0; index < words.Length; index++)
 				{
@@ -754,7 +755,9 @@ namespace Civ_1_5_Remastered.Imaging.Pictures
 						{
 							byte hue = (byte)((typefaceCharacter.Picture[innerIndex][thirdIndex] != 0) ? foregroundHue : rearHue);
 
-							if (typefaceCharacter.Picture[innerIndex][thirdIndex] != 0)
+							// A letter running past the bottom of the picture is cut off there.
+							if (typefaceCharacter.Picture[innerIndex][thirdIndex] != 0 &&
+								firstPicturePlace + thirdIndex >= 0 && firstPicturePlace + thirdIndex < pictureEnd)
 							{
 								switch (emitStyle)
 								{

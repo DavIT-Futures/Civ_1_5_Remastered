@@ -110,6 +110,29 @@ namespace Civ_1_5_Remastered.Tests.Imaging
 		}
 
 		[Fact]
+		public void TextRunningPastTheBottomIsCutOff()
+		{
+			// The size of a city near the bottom of the screen once crashed the game here (Index was outside the bounds).
+			CivilizationFont font = new CivilizationFont();
+			CivilizationFontCharacter letter = new CivilizationFontCharacter();
+
+			foreach (int[] row in letter.Picture)
+			{
+				Array.Fill(row, 1);
+			}
+
+			font.Letters['8'] = letter;
+			font.Letters['?'] = letter;
+
+			VideoGraphicsBitmap picture = new VideoGraphicsBitmap(20, 10);
+			picture.RenderText("88", font, new Rectangle(10, 6, 20, 8), 15, 0, PixelWriteMode.Normal);
+
+			Assert.Equal(15, picture.ObtainDot(10, 6));
+			Assert.Equal(15, picture.ObtainDot(19, 9));
+			Assert.Equal(0, picture.ObtainDot(9, 6));
+		}
+
+		[Fact]
 		public void SceneOfAllPrimitivesIsUnchanged()
 		{
 			if (Fonts.Count == 0)
