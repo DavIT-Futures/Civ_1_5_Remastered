@@ -24,9 +24,8 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			SettlerProgress progress = new SettlerProgress();
 			Point here = new Point(46, 26);
 
-			Assert.False(progress.Report(3, 30, here, Site, 229));
-			Assert.False(progress.Report(3, 30, here, Site, 230));
-			Assert.True(progress.Report(3, 30, here, Site, 229 + SettlerProgress.StandStillRounds));
+			Assert.False(progress.Report(3, 30, here, Site, 231 - SettlerProgress.StandStillRounds));
+			Assert.True(progress.Report(3, 30, here, Site, 231));
 
 			Assert.True(progress.Blocked(3, Site, 232));
 			Assert.True(progress.Blocked(3, new Point(33, 42), 232));
@@ -49,6 +48,17 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 			}
 
 			Assert.True(stuck);
+		}
+
+		[Fact]
+		public void SettlersWithNoWayOutGiveUpAtOnce()
+		{
+			SettlerProgress progress = new SettlerProgress();
+
+			progress.GiveUp(3, 30, Site, 229);
+
+			Assert.True(progress.Blocked(3, Site, 229));
+			Assert.True(progress.Resting(3, 30, 229));
 		}
 
 		[Fact]

@@ -6,6 +6,9 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 		private const ushort FollowGotoOrder = 0;
 		private const ushort WaitOrder = 0x20;
 
+		/// <summary>Answer of <see cref="StepOutOfZoneOfControl"/>: hemmed in, no step brings the settlers nearer.</summary>
+		private const ushort NoWayOut = 0xffff;
+
 		private readonly SettlerProgress settlerProgress = new SettlerProgress();
 
 		/// <summary>Set by <see cref="PlanSettlerExpansion"/> when the settlers gave up a site they could not reach.</summary>
@@ -83,7 +86,19 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 			if (site != null)
 			{
-				return StepOutOfZoneOfControl(participantIndex, map, here, site.Value) ?? Travel(participantIndex, troopIndex, site.Value);
+				ushort? step = StepOutOfZoneOfControl(participantIndex, map, here, site.Value);
+
+				// Hemmed in with no way out: give the site up at once and do something useful this very turn.
+				if (step == NoWayOut)
+				{
+					this.settlerProgress.GiveUp(participantIndex, troopIndex, site.Value, round);
+					this.troops.Assign(participantIndex, troopIndex, UnitMemory.TravelHorizontal, 0xff);
+					this.settlerStuck = true;
+
+					return null;
+				}
+
+				return step ?? Travel(participantIndex, troopIndex, site.Value);
 			}
 
 			if (!ComputerExpansion.Expands(this.Owner, participantIndex) || ComputerExpansion.ColonyShipKind(this.Owner, participantIndex) < 0)
@@ -123,9 +138,9 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 		/// steps first onto the free tile around it nearest the site: one out of every zone, a city, or one with its
 		/// own units. A tile in a zone (a city or one with own units) is taken only when it is nearer to the site, so
 		/// the settlers do not step back and forth between two such tiles. With no such tile it founds its city where
-		/// it stands, when it may.
+		/// it stands, when it may, else it has no way out.
 		/// </summary>
-		/// <returns>The direction to step, the order to found a city, or <c>null</c> when the settler is free to go.</returns>
+		/// <returns>The direction to step, the order to found a city, <see cref="NoWayOut"/>, or <c>null</c> when the settler is free to go.</returns>
 		private ushort? StepOutOfZoneOfControl(short participantIndex, GameCitySiteMap map, Point here, Point site)
 		{
 			if (this.Owner.UnitOperations.MayOccupyTile(participantIndex, here.X, here.Y) == 0)
@@ -162,7 +177,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				return (ushort)best;
 			}
 
-			return CitySitePlanner.IsValidSite(map, here, ComputerExpansion.Cities(this.Owner)) ? FoundCityOrder : null;
+			return CitySitePlanner.IsValidSite(map, here, ComputerExpansion.Cities(this.Owner)) ? FoundCityOrder : NoWayOut;
 		}
 
 		/// <summary>A settler woken on a ship next to land steps ashore, preferring a free city site.</summary>

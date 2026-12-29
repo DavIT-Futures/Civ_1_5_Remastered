@@ -13,7 +13,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 	/// </summary>
 	public sealed class SettlerProgress
 	{
-		public const int StandStillRounds = 2;
+		public const int StandStillRounds = 1;
 		public const int NoProgressRounds = 6;
 		public const int BlockedRounds = 20;
 		public const int BlockedRange = 3;
@@ -58,11 +58,20 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 				return false;
 			}
 
-			this.blocked[(participantIndex, site)] = round + BlockedRounds;
-			this.resting[key] = round + RestRounds;
-			this.settlers.Remove(key);
+			GiveUp(participantIndex, troopIndex, site, round);
 
 			return true;
+		}
+
+		/// <summary>
+		/// The settlers cannot go on to <paramref name="site"/> at all (no step out of a zone of control): the site is
+		/// blocked and they rest from now on.
+		/// </summary>
+		public void GiveUp(short participantIndex, short troopIndex, Point site, int round)
+		{
+			this.blocked[(participantIndex, site)] = round + BlockedRounds;
+			this.resting[(participantIndex, troopIndex)] = round + RestRounds;
+			this.settlers.Remove((participantIndex, troopIndex));
 		}
 
 		/// <summary>
