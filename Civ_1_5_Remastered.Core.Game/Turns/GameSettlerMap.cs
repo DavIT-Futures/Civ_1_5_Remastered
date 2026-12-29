@@ -4,6 +4,8 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 {
 	internal sealed class GameSettlerMap : ISettlerMap
 	{
+		private const ushort NoTerritory = 0xffff;
+
 		private readonly IGameEngine owner;
 		private readonly GameTables tables;
 
@@ -14,8 +16,9 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		}
 
 		/// <summary>
-		/// Tiles automated settlers keep away from: the land of the cities of other civilizations (see
-		/// <see cref="SettlerPlanner.ForeignLand"/>) and the tiles around our cities that foreign units stand on.
+		/// Tiles automated settlers keep away from: the territory of other civilizations, the land nearer to
+		/// their cities than to ours (see <see cref="SettlerPlanner.ForeignLand"/>) and the tiles around our
+		/// cities that foreign units stand on.
 		/// </summary>
 		public static HashSet<Point> ForeignLand(IGameEngine owner, short participantIndex)
 		{
@@ -30,7 +33,31 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				}
 			}
 
-			HashSet<Point> land = SettlerPlanner.ForeignLand(own, foreign);
+			HashSet<Point> land = new HashSet<Point>();
+
+			// The game's own territory map: the civilization whose city works or last worked each tile. Entering
+			// a developed tile of a civilization at peace asks whether to break the treaty.
+			for (int row = 0; row < MapRules.Height; row++)
+			{
+				for (int column = 0; column < MapRules.Width; column++)
+				{
+					ushort holder = Territory(owner, column, row);
+
+					if (holder != NoTerritory && holder != (ushort)participantIndex)
+					{
+						land.Add(new Point(column, row));
+					}
+				}
+			}
+
+			// Tiles nearer to a foreign city than to ours, unless the territory map gives them to us.
+			foreach (Point tile in SettlerPlanner.ForeignLand(own, foreign))
+			{
+				if (Territory(owner, tile.X, tile.Y) != (ushort)participantIndex)
+				{
+					land.Add(tile);
+				}
+			}
 
 			// Tiles around our cities taken by foreign units: the city screen marks them with a red frame.
 			foreach (Point city in own)
@@ -63,5 +90,13 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		public int IrrigationEffect(int terrain) => (short)this.tables.TerrainImprovementWord(terrain, TerrainImprovementTable.Irrigation);
 
 		public int MiningEffect(int terrain) => (short)this.tables.TerrainImprovementWord(terrain, TerrainImprovementTable.Mining);
+
+		/// <summary>Owner of the tile on the territory map (1 to 7), or <see cref="NoTerritory"/>.</summary>
+		private static ushort Territory(IGameEngine owner, int horizontalLocation, int verticalLocation)
+		{
+			ushort holder = owner.VideoCard.ObtainDot(2, horizontalLocation + 80, verticalLocation);
+
+			return holder == 0 || holder >= 8 ? NoTerritory : holder;
+		}
 	}
 }
