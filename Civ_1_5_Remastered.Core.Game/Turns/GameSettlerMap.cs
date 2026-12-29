@@ -13,7 +13,10 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			this.tables = tables;
 		}
 
-		/// <summary>The land of the cities of other civilizations, see <see cref="SettlerPlanner.ForeignLand"/>.</summary>
+		/// <summary>
+		/// Tiles automated settlers keep away from: the land of the cities of other civilizations (see
+		/// <see cref="SettlerPlanner.ForeignLand"/>) and the tiles around our cities that foreign units stand on.
+		/// </summary>
 		public static HashSet<Point> ForeignLand(IGameEngine owner, short participantIndex)
 		{
 			List<Point> own = new List<Point>();
@@ -27,7 +30,23 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				}
 			}
 
-			return SettlerPlanner.ForeignLand(own, foreign);
+			HashSet<Point> land = SettlerPlanner.ForeignLand(own, foreign);
+
+			// Tiles around our cities taken by foreign units: the city screen marks them with a red frame.
+			foreach (Point city in own)
+			{
+				foreach (Point tile in SettlerPlanner.CityArea(city))
+				{
+					ushort holder = owner.MapOperations.ObtainTileOwner(tile.X, tile.Y);
+
+					if (holder != 0xffff && holder != (ushort)participantIndex)
+					{
+						land.Add(tile);
+					}
+				}
+			}
+
+			return land;
 		}
 
 		public int Terrain(int horizontalLocation, int verticalLocation) => this.owner.MapOperations.ObtainTerrainType(horizontalLocation, verticalLocation);
