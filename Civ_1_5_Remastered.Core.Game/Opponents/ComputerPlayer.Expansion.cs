@@ -6,6 +6,11 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 		private const ushort FollowGotoOrder = 0;
 		private const ushort WaitOrder = 0x20;
 
+		private readonly SettlerProgress settlerProgress = new SettlerProgress();
+
+		/// <summary>Set by <see cref="PlanSettlerExpansion"/> when the settlers gave up a site they could not reach.</summary>
+		private bool settlerStuck;
+
 		/// <summary>
 		/// Remastered settler behaviour of the computer: found a city on the best free site nearby, walk there,
 		/// or wait in a harbour for a colony ship when the own landmass is full.
@@ -49,11 +54,31 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				return voyage;
 			}
 
-			Point? site = ComputerExpansion.SiteFrom(this.Owner, this.troops, participantIndex, troopIndex, here);
+			int round = this.Owner.World.RoundTally;
+
+			if (this.settlerProgress.Resting(participantIndex, troopIndex, round))
+			{
+				this.settlerStuck = true;
+
+				return null;
+			}
+
+			Point? site = ComputerExpansion.SiteFrom(this.Owner, this.troops, participantIndex, troopIndex, here,
+				this.settlerProgress.Avoided(participantIndex, troopIndex, round));
 
 			if (site == here)
 			{
 				return FoundCityOrder;
+			}
+
+			// Settlers that stand still or come no nearer to their site are stuck (zones of control of foreign units,
+			// a closed way): they leave the site alone for a while and do something useful instead this turn.
+			if (site != null && this.settlerProgress.Report(participantIndex, troopIndex, here, site.Value, round))
+			{
+				this.troops.Assign(participantIndex, troopIndex, UnitMemory.TravelHorizontal, 0xff);
+				this.settlerStuck = true;
+
+				return null;
 			}
 
 			if (site != null)
@@ -96,7 +121,9 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 		/// A settler next to a foreign unit is in its zone of control: it may not step onto another tile next to a
 		/// foreign unit, and the way to its site (GoTo knows nothing of zones) tried that step every turn, forever. It
 		/// steps first onto the free tile around it nearest the site: one out of every zone, a city, or one with its
-		/// own units. With no such tile it founds its city where it stands, when it may.
+		/// own units. A tile in a zone (a city or one with own units) is taken only when it is nearer to the site, so
+		/// the settlers do not step back and forth between two such tiles. With no such tile it founds its city where
+		/// it stands, when it may.
 		/// </summary>
 		/// <returns>The direction to step, the order to found a city, or <c>null</c> when the settler is free to go.</returns>
 		private ushort? StepOutOfZoneOfControl(short participantIndex, GameCitySiteMap map, Point here, Point site)
@@ -122,7 +149,8 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 
 				ushort unit = this.Owner.MapOperations.ObtainUnitAtTile(next.X, next.Y);
 				bool own = unit != 0xffff && Search.FoundPlayer == (ushort)participantIndex;
-				bool free = own || (unit == 0xffff && this.Owner.UnitOperations.MayOccupyTile(participantIndex, next.X, next.Y) == 0);
+				bool clear = unit == 0xffff && this.Owner.UnitOperations.MayOccupyTile(participantIndex, next.X, next.Y) == 0;
+				bool free = clear || (own && CitySitePlanner.Distance(next, site) < CitySitePlanner.Distance(here, site));
 
 				steps.Add((direction, next, free));
 			}

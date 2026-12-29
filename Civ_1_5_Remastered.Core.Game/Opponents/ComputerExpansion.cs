@@ -168,8 +168,20 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 		}
 
 		public static Point? SiteFrom(IGameEngine owner, UnitMemory troops, short participantIndex, short troopIndex, Point from) =>
-			CitySitePlanner.FindSite(new GameCitySiteMap(owner), from, Cities(owner), Reserved(owner, troops, participantIndex, troopIndex), SiteRange,
-				CitiesOf(owner, participantIndex));
+			SiteFrom(owner, troops, participantIndex, troopIndex, from, null);
+
+		/// <summary>The best free city site near <paramref name="from"/>, leaving out the <paramref name="avoided"/> sites too.</summary>
+		public static Point? SiteFrom(IGameEngine owner, UnitMemory troops, short participantIndex, short troopIndex, Point from, IEnumerable<Point>? avoided)
+		{
+			HashSet<Point> reserved = Reserved(owner, troops, participantIndex, troopIndex);
+
+			if (avoided != null)
+			{
+				reserved.UnionWith(avoided);
+			}
+
+			return CitySitePlanner.FindSite(new GameCitySiteMap(owner), from, Cities(owner), reserved, SiteRange, CitiesOf(owner, participantIndex));
+		}
 
 		public static Point? OverseasSiteFrom(IGameEngine owner, UnitMemory troops, short participantIndex, short troopIndex, Point harbour, int homeContinent) =>
 			CitySitePlanner.FindOverseasSite(new GameCitySiteMap(owner), harbour, homeContinent, Cities(owner),

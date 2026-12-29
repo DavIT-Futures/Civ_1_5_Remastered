@@ -24,6 +24,7 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 				return work;
 			}
 
+			this.settlerStuck = false;
 			ushort? expansion = PlanSettlerExpansion(participantIndex, troopIndex);
 
 			// Colonists waiting in a harbour for a ship that is not afloat yet work the land meanwhile.
@@ -51,6 +52,14 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 			if (work != null)
 			{
 				return work;
+			}
+
+			// Stuck settlers with no work in reach join an own city next to them: one more citizen there.
+			ushort? joinNear = this.settlerStuck ? JoinNearbyCity(participantIndex, troopIndex) : null;
+
+			if (joinNear != null)
+			{
+				return joinNear;
 			}
 
 			GameModel.State.Player player = this.Owner.World.Participants[participantIndex];
@@ -302,6 +311,43 @@ namespace Civ_1_5_Remastered.Core.Game.Opponents
 			}
 
 			return Travel(participantIndex, troopIndex, best.Value);
+		}
+
+		/// <summary>
+		/// Settlers join the own city they stand in, or step into one next to them, while it is below
+		/// <see cref="ComputerExpansion.MaximumJoinSize"/>.
+		/// </summary>
+		/// <returns>The order to join the city, the step into it, or <c>null</c> when no such city is at hand.</returns>
+		private ushort? JoinNearbyCity(short participantIndex, short troopIndex)
+		{
+			Point here = new Point((short)this.look.Horizontal, (short)this.look.Vertical);
+
+			foreach (City town in this.Owner.World.Towns)
+			{
+				if (town.ConditionMarker == 0xff || town.ParticipantIndex != participantIndex ||
+					(sbyte)town.TrueExtent >= ComputerExpansion.MaximumJoinSize)
+				{
+					continue;
+				}
+
+				if (town.Place == here)
+				{
+					this.troops.Assign(participantIndex, troopIndex, UnitMemory.TravelHorizontal, 0xff);
+
+					return FoundCityOrder;
+				}
+
+				ushort step = StepTo(here, town.Place);
+
+				if (step != 0)
+				{
+					this.troops.Assign(participantIndex, troopIndex, UnitMemory.TravelHorizontal, 0xff);
+
+					return step;
+				}
+			}
+
+			return null;
 		}
 
 		/// <summary>The direction of a neighbouring tile, or 0 when the tile is farther.</summary>
