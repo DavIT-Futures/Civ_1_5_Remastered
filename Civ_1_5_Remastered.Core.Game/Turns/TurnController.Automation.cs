@@ -29,10 +29,17 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		/// <summary>Asks how a settler should be automated (order 'a').</summary>
 		private void AutomateSettler(short participantIndex)
 		{
+			// The menus are drawn over the map: keep what lies under them and put it back afterwards, as the
+			// game's own dialogs do. A full repaint of the main screen would fade the whole screen out and in.
+			this.Owner.Startup.HideMouseCursor();
+			this.Owner.VideoCard.RenderImage(Screen.Box, 0, 0, 320, 200, Screen.BackScreenBox, 0, 0);
+			this.Owner.Startup.ShowMouseCursor();
+
 			ChooseSettlerAutomation(participantIndex);
 
-			// The menus are drawn over the map; repaint it so they disappear at once.
-			this.Owner.TurnHooks.RepaintMainScreen();
+			this.Owner.Startup.HideMouseCursor();
+			this.Owner.VideoCard.RenderImage(Screen.BackScreenBox, 0, 0, 320, 200, Screen.Box, 0, 0);
+			this.Owner.Startup.ShowMouseCursor();
 		}
 
 		private void ChooseSettlerAutomation(short participantIndex)
@@ -62,6 +69,11 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				}
 
 				townIndex = area == 1 ? nearest : RemasterExtras.Anywhere;
+
+				// Clear the first menu before the second one opens.
+				this.Owner.Startup.HideMouseCursor();
+				this.Owner.VideoCard.RenderImage(Screen.BackScreenBox, 0, 0, 320, 200, Screen.Box, 0, 0);
+				this.Owner.Startup.ShowMouseCursor();
 			}
 
 			string text = "Automate Settlers:\n Build roads only\n Roads and railroads only\n Improve everything\n" +
