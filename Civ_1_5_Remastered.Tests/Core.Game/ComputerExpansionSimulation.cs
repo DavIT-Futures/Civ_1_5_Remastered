@@ -212,7 +212,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 			}
 
 			world.PersonParticipantIndex = 0;
-			finish.Invoke(events, new object?[] { world.Participants[0].Gold });
+			finish.Invoke(events, new object?[] { (short)world.Participants[0].Gold });
 		}
 
 		public int[] CitiesPerCivilization()

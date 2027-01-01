@@ -479,7 +479,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 
 			short cost = this.Owner.UnitOperations.UpgradeCost(participantIndex, troopIndex);
-			short gold = this.Owner.World.Participants[participantIndex].Gold;
+			short gold = (short)this.Owner.World.Participants[participantIndex].Gold;
 
 			Message("Upgrade to ")
 				.Text(Tables.UnitName(successor))

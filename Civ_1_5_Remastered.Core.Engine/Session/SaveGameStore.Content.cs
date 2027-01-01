@@ -490,7 +490,7 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 
 				for (int index = 0; index < this.Owner.World.Participants.Length; index++)
 				{
-					sink.EmitSignedWord(this.Owner.World.Participants[index].Gold);
+					sink.EmitSignedWord((short)this.Owner.World.Participants[index].Gold);
 				}
 
 				for (int index = 0; index < this.Owner.World.Participants.Length; index++)

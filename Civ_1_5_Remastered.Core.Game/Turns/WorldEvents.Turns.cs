@@ -109,7 +109,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			short personIndex = this.Owner.World.PersonParticipantIndex;
 
-			startGold = this.Owner.World.Participants[personIndex].Gold;
+			startGold = (short)this.Owner.World.Participants[personIndex].Gold;
 
 			Turn.UnitLimitTold = 0;
 			Turn.RiotShown = 0;

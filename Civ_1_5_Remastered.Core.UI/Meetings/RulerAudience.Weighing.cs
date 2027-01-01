@@ -125,7 +125,7 @@ namespace Civ_1_5_Remastered.Core.UI.Meetings
 
 			this.audienceTribute = (ushort)((ushort)this.Owner.Helpers.ClampValue(((short)this.audienceTribute * (this.Owner.World.HardnessTier + 1)) / 32, 0, 20) * 0x32);
 
-			short gold = person.Gold;
+			short gold = (short)person.Gold;
 
 			if ((short)this.audienceTribute > gold && (short)this.audienceTribute <= (short)(gold << 1) && gold >= 0x32)
 			{
@@ -136,7 +136,7 @@ namespace Civ_1_5_Remastered.Core.UI.Meetings
 			{
 				if ((Relation(participantIndex) & 0x80) == 0 && person.Gold < (short)this.audienceTribute)
 				{
-					this.audienceTribute = (ushort)(CentralProcessor.SignedQuotient(person.Gold, 0x32) * 0x32);
+					this.audienceTribute = (ushort)(CentralProcessor.SignedQuotient((short)person.Gold, 0x32) * 0x32);
 				}
 
 				leader.Relations[personIndex] |= 0x80;

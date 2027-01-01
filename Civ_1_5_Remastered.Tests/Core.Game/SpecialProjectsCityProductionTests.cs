@@ -76,7 +76,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 				engine.CityOperations.HandleCity(cityIndex, 0);
 
 				Assert.Equal(10, engine.World.Towns[cityIndex].MaterialsTally);
-				short wealthGold = player.Gold;
+				int wealthGold = player.Gold;
 
 				town = Restore();
 				town.PresentMakingIndex = SpecialProjects.Research;

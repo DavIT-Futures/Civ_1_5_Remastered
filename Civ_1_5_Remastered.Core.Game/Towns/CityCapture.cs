@@ -198,7 +198,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			Player victim = this.Owner.World.Participants[(ushort)this.Owner.World.Towns[townIndex].ParticipantIndex];
 			short divisor = (short)(victim.GrandTownExtent + 1);
 
-			short plunder = CentralProcessor.SignedQuotient(32000, size) > victim.Gold ? CentralProcessor.SignedQuotient((short)(victim.Gold * size), divisor) : (short)(CentralProcessor.SignedQuotient(victim.Gold, divisor) * size);
+			short plunder = CentralProcessor.SignedQuotient(32000, size) > victim.Gold ? CentralProcessor.SignedQuotient((short)(victim.Gold * size), divisor) : (short)(CentralProcessor.SignedQuotient((short)victim.Gold, divisor) * size);
 
 			return (ushort)plunder;
 		}

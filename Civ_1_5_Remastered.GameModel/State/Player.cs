@@ -62,7 +62,18 @@
 
 		public string Label { get; set; } = string.Empty;
 		public short ChiefVisuals { get; set; } = 0;
-		public short Gold { get; set; } = 0;
+		private short gold = 0;
+
+		/// <summary>
+		/// Treasury. Stored as a 16-bit value like the original, but exposed as int and saturated
+		/// on assignment, so that adding taxes or revenue to a treasury near the 30000 cap can no
+		/// longer wrap around to a negative number (which made the game sell buildings).
+		/// </summary>
+		public int Gold
+		{
+			get => this.gold;
+			set => this.gold = (short)System.Math.Clamp(value, short.MinValue, short.MaxValue);
+		}
 		public short RegimeKind { get; set; } = 0;
 		public short LevyRatio { get; set; } = 0;
 		public short MartialMight { get; set; } = 0;

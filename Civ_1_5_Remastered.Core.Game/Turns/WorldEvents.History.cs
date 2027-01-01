@@ -15,7 +15,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			for (short participantIndex = 1; participantIndex < 8; participantIndex++)
 			{
 				Player participant = this.Owner.World.Participants[participantIndex];
-				ushort power = (ushort)(DivideByPowerOfTwo(participant.Gold, 5) + (participant.GrandTownExtent << 3) + participant.FoundScienceTally);
+				ushort power = (ushort)(DivideByPowerOfTwo((short)participant.Gold, 5) + (participant.GrandTownExtent << 3) + participant.FoundScienceTally);
 
 				for (int kind = 0; kind < UnitKindTable.Count; kind++)
 				{
