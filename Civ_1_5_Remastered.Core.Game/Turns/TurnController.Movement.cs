@@ -283,7 +283,12 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				return MoveStep.GoesOn;
 			}
 
-			sbyte home = this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.BaseTown);
+			if (PassesThroughOwnCityOnGoto(participantIndex, troopIndex, town))
+			{
+				return MoveStep.GoesOn;
+			}
+
+			sbyte home =this.troops.PullSigned(participantIndex, troopIndex, UnitMemory.BaseTown);
 			this.indexDestination = (ushort)(home * 0x1c);
 			byte homeIndex = this.troops.Pull(participantIndex, troopIndex, UnitMemory.BaseTown);
 
@@ -344,6 +349,30 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			this.Owner.UnitOperations.DestroyUnit(participantIndex, (short)this.turn.Troop);
 
 			return MoveStep.Done;
+		}
+
+		/// <summary>
+		/// Remaster change: a human player's Caravan on a GoTo order walks through its own cities
+		/// on the way without asking "Keep moving / Establish trade route / Help build WONDER".
+		/// It still asks in the city the GoTo order leads to.
+		/// </summary>
+		private bool PassesThroughOwnCityOnGoto(short participantIndex, short troopIndex, GameModel.State.City town)
+		{
+			if (participantIndex != this.Owner.World.PersonParticipantIndex || town.ParticipantIndex != participantIndex)
+			{
+				return false;
+			}
+
+			byte travelHorizontal = this.troops.Pull(participantIndex, troopIndex, UnitMemory.TravelHorizontal);
+
+			if (travelHorizontal == 0xff)
+			{
+				return false;
+			}
+
+			byte travelVertical = this.troops.Pull(participantIndex, troopIndex, UnitMemory.TravelVertical);
+
+			return travelHorizontal != (byte)town.Place.X || travelVertical != (byte)town.Place.Y;
 		}
 
 		private void BribeUnitOnTheWay(short participantIndex)
