@@ -443,7 +443,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			if (reward.Gold > 0)
 			{
 				Player player = this.Owner.World.Participants[participantIndex];
-				player.Gold = (short)System.Math.Min(30000, player.Gold + reward.Gold);
+				player.Gold += reward.Gold;
 			}
 
 			if (reward.Heals)
@@ -479,7 +479,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 
 			short cost = this.Owner.UnitOperations.UpgradeCost(participantIndex, troopIndex);
-			short gold = (short)this.Owner.World.Participants[participantIndex].Gold;
+			int gold = this.Owner.World.Participants[participantIndex].Gold;
 
 			Message("Upgrade to ")
 				.Text(Tables.UnitName(successor))

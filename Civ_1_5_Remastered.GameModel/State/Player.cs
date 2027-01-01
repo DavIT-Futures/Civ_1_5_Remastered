@@ -62,18 +62,22 @@
 
 		public string Label { get; set; } = string.Empty;
 		public short ChiefVisuals { get; set; } = 0;
-		private short gold = 0;
+		/// <summary>
+		/// The treasury. The original game keeps it as a 16-bit value capped at 30000; the remaster has no cap.
+		/// The saved game (.SVE) holds at most <see cref="ClassicGoldLimit"/>, the extras file (.EXT) the whole sum.
+		/// </summary>
+		public int Gold { get; set; } = 0;
+
+		/// <summary>The largest treasury of the original game.</summary>
+		public const int ClassicGoldLimit = 30000;
 
 		/// <summary>
-		/// Treasury. Stored as a 16-bit value like the original, but exposed as int and saturated
-		/// on assignment, so that adding taxes or revenue to a treasury near the 30000 cap can no
-		/// longer wrap around to a negative number (which made the game sell buildings).
+		/// The treasury as the original game could hold it (at most 30000): for the formulas of the original
+		/// (bribes, inciting a revolt, tribute, plunder, computer purchases) that were made for that range and
+		/// compute on 16 bits, and for the saved game.
 		/// </summary>
-		public int Gold
-		{
-			get => this.gold;
-			set => this.gold = (short)System.Math.Clamp(value, short.MinValue, short.MaxValue);
-		}
+		public short ClassicGold => (short)System.Math.Clamp(this.Gold, short.MinValue, ClassicGoldLimit);
+
 		public short RegimeKind { get; set; } = 0;
 		public short LevyRatio { get; set; } = 0;
 		public short MartialMight { get; set; } = 0;

@@ -415,6 +415,21 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 					this.Owner.World.Extras.WipeAll();
 				}
 
+				// The whole treasuries (the saved game holds at most 30000 of each). An extras file left from another save
+				// of the same name does not match the saved game and is ignored.
+				if (this.Owner.World.Extras.HasTreasuries)
+				{
+					for (int index = 0; index < this.Owner.World.Participants.Length; index++)
+					{
+						int whole = this.Owner.World.Extras.Treasury(index);
+						if (whole > Civ_1_5_Remastered.GameModel.State.Player.ClassicGoldLimit &&
+							this.Owner.World.Participants[index].Gold == Civ_1_5_Remastered.GameModel.State.Player.ClassicGoldLimit)
+						{
+							this.Owner.World.Participants[index].Gold = whole;
+						}
+					}
+				}
+
 				// Units 128 and up: the saved game has no room for them, the extras file keeps them.
 				UnitRecords.Of(this.Processor)?.CopyUpperFrom(this.Owner.World.Extras.UpperTroops);
 
@@ -490,7 +505,7 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 
 				for (int index = 0; index < this.Owner.World.Participants.Length; index++)
 				{
-					sink.EmitSignedWord((short)this.Owner.World.Participants[index].Gold);
+					sink.EmitSignedWord(this.Owner.World.Participants[index].ClassicGold);
 				}
 
 				for (int index = 0; index < this.Owner.World.Participants.Length; index++)
@@ -817,6 +832,11 @@ namespace Civ_1_5_Remastered.Core.Engine.Session
 				}
 
 				UnitRecords.Of(this.Processor)?.CopyUpperTo(this.Owner.World.Extras.UpperTroops);
+
+				for (int index = 0; index < this.Owner.World.Participants.Length; index++)
+				{
+					this.Owner.World.Extras.AssignTreasury(index, this.Owner.World.Participants[index].Gold);
+				}
 
 				using (FileStream extrasSink = new FileStream(Path.Combine(this.Processor.StandardFolder, $"{documentName}.EXT"), FileMode.Create))
 				{

@@ -233,7 +233,7 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 
 			this.Owner.TurnHooks.ShowDialog(TextBuffer.Address, 80, 80);
 
-			rebel.Gold = (short)(player.Gold / 2);
+			rebel.Gold = player.Gold / 2;
 			player.Gold -= rebel.Gold;
 			rebel.MartialMight = (short)(player.MartialMight / 2);
 			rebel.InquiryHeadway = player.InquiryHeadway;

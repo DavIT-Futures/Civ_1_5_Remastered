@@ -10,7 +10,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 	public class TreasuryOverflowTests
 	{
 		/// <summary>
-		/// A treasury at the 16-bit limit that receives the taxes of its cities must not wrap to a
+		/// A treasury at the old 30000 limit that receives the taxes of its cities must not wrap to a
 		/// negative number; it used to, and the upkeep that followed then sold the city's buildings
 		/// ("can't maintain") although the treasury was full.
 		/// </summary>
@@ -54,7 +54,7 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 					}
 
 					uint structures = town.Structures; // a building may be completed, none may be sold
-					player.Gold = short.MaxValue;
+					player.Gold = 30000;
 
 					engine.CityOperations.HandleCity(townIndex, 0);
 

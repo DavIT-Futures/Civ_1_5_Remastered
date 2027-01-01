@@ -101,7 +101,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 		}
 
-		private bool PlayTurnOfPlayers(out short startGold)
+		private bool PlayTurnOfPlayers(out int startGold)
 		{
 			this.Owner.Startup.HideMouseCursor();
 
@@ -109,7 +109,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 
 			short personIndex = this.Owner.World.PersonParticipantIndex;
 
-			startGold = (short)this.Owner.World.Participants[personIndex].Gold;
+			startGold = this.Owner.World.Participants[personIndex].Gold;
 
 			Turn.UnitLimitTold = 0;
 			Turn.RiotShown = 0;
@@ -203,10 +203,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				this.Owner.Advisors.HandleAllCities(participantIndex);
 			}
 
-			if (player.Gold > 0x7530)
-			{
-				player.Gold = 0x7530;
-			}
+			// The original capped the treasury at 30000 here; the remaster has no cap (see Player.Gold).
 
 			this.Owner.Politics.HandlePeaceTreaties(participantIndex);
 
@@ -262,7 +259,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 		}
 
-		private void FinishTurn(short startGold)
+		private void FinishTurn(int startGold)
 		{
 			this.Owner.Startup.ShowMouseCursor();
 
@@ -329,7 +326,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 			}
 		}
 
-		private void WarnOfBankruptcy(short startGold)
+		private void WarnOfBankruptcy(int startGold)
 		{
 			if (Turn.GameEndRequest != 0)
 			{
@@ -343,7 +340,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 				return;
 			}
 
-			if ((short)((10 * (person.Gold - startGold)) + person.Gold) >= 0)
+			if ((10 * (person.Gold - startGold)) + person.Gold >= 0)
 			{
 				return;
 			}

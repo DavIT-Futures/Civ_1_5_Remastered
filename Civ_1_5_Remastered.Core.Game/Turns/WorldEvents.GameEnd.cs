@@ -6,7 +6,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 		{
 			using var _ = this.Processor.Journal.Scope("HandleGameEnd()");
 
-			if (PlayTurnOfPlayers(out short startGold))
+			if (PlayTurnOfPlayers(out int startGold))
 			{
 				FinishTurn(startGold);
 			}

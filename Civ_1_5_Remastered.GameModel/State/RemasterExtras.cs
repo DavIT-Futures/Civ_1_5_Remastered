@@ -60,6 +60,15 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 		private static readonly byte[] DocumentSignature = { (byte)'O', (byte)'C', (byte)'R', (byte)'X' };
 
+		/// <summary>
+		/// The treasuries follow the seventh edition as a trailer, without a new edition, so an older remaster still
+		/// reads the file (it reads the seventh edition and ignores the rest) and only loses the gold over 30000.
+		/// </summary>
+		private static readonly byte[] TreasurySignature = { (byte)'G', (byte)'O', (byte)'L', (byte)'D' };
+
+		/// <summary>Bytes of the treasury trailer: its signature and the whole treasury of every civilization.</summary>
+		public const int TreasuryBytes = 4 + (ParticipantTally * 4);
+
 		private readonly byte[] queueOwners = new byte[TownTally];
 		private readonly byte[] queueLabels = new byte[TownTally];
 		private readonly sbyte[,] queues = new sbyte[TownTally, QueueLength];
@@ -72,6 +81,7 @@ namespace Civ_1_5_Remastered.GameModel.State
 		private readonly short[,,] kindTallies = new short[ParticipantTally, KindTallyLists, ExtraKindPlaces];
 		private readonly byte[] extraStructures = new byte[TownTally];
 		private readonly byte[] upperTroops = new byte[UpperTroopsBytes];
+		private readonly int[] treasuries = new int[ParticipantTally];
 
 		public RemasterExtras()
 		{
@@ -87,10 +97,28 @@ namespace Civ_1_5_Remastered.GameModel.State
 		/// </summary>
 		public bool AtTurnEnd { get; set; }
 
+		/// <summary>The file holds the whole treasuries (the saved game holds at most 30000 of each).</summary>
+		public bool HasTreasuries { get; private set; }
+
+		/// <summary>The whole treasury of a civilization, as the game was saved.</summary>
+		public int Treasury(int participantIndex) =>
+			participantIndex >= 0 && participantIndex < ParticipantTally ? this.treasuries[participantIndex] : 0;
+
+		public void AssignTreasury(int participantIndex, int gold)
+		{
+			if (participantIndex >= 0 && participantIndex < ParticipantTally)
+			{
+				this.treasuries[participantIndex] = gold;
+				this.HasTreasuries = true;
+			}
+		}
+
 		public void WipeAll()
 		{
 			this.World = 0;
 			this.AtTurnEnd = false;
+			this.HasTreasuries = false;
+			Array.Clear(this.treasuries);
 
 			for (int townIndex = 0; townIndex < TownTally; townIndex++)
 			{
@@ -415,6 +443,20 @@ namespace Civ_1_5_Remastered.GameModel.State
 
 			flow.Write(this.extraStructures, 0, TownTally);
 			flow.Write(this.upperTroops, 0, UpperTroopsBytes);
+
+			if (this.HasTreasuries)
+			{
+				flow.Write(TreasurySignature, 0, TreasurySignature.Length);
+
+				for (int participantIndex = 0; participantIndex < ParticipantTally; participantIndex++)
+				{
+					int gold = this.treasuries[participantIndex];
+					flow.WriteByte((byte)gold);
+					flow.WriteByte((byte)(gold >> 8));
+					flow.WriteByte((byte)(gold >> 16));
+					flow.WriteByte((byte)(gold >> 24));
+				}
+			}
 		}
 
 		public bool Import(Stream flow)
@@ -522,9 +564,43 @@ namespace Civ_1_5_Remastered.GameModel.State
 			if (edition >= DocumentEdition)
 			{
 				Array.Copy(content, place, this.upperTroops, 0, UpperTroopsBytes);
+				ImportTreasuries(flow);
 			}
 
 			return true;
+		}
+
+		private void ImportTreasuries(Stream flow)
+		{
+			byte[] trailer = new byte[TreasuryBytes];
+			int span = 0;
+			int pull;
+
+			while (span < trailer.Length && (pull = flow.Read(trailer, span, trailer.Length - span)) > 0)
+			{
+				span += pull;
+			}
+
+			if (span != TreasuryBytes)
+			{
+				return;
+			}
+
+			for (int index = 0; index < TreasurySignature.Length; index++)
+			{
+				if (trailer[index] != TreasurySignature[index])
+				{
+					return;
+				}
+			}
+
+			for (int participantIndex = 0; participantIndex < ParticipantTally; participantIndex++)
+			{
+				int at = TreasurySignature.Length + (participantIndex * 4);
+				this.treasuries[participantIndex] = trailer[at] | (trailer[at + 1] << 8) | (trailer[at + 2] << 16) | (trailer[at + 3] << 24);
+			}
+
+			this.HasTreasuries = true;
 		}
 
 		private static bool ValidTown(int townIndex) => townIndex >= 0 && townIndex < TownTally;

@@ -438,7 +438,7 @@ namespace Civ_1_5_Remastered.Core.UI.Meetings
 
 		private void OfferGoldForPeace(short participantIndex)
 		{
-			ushort amount = (ushort)((ushort)this.Owner.Helpers.ClampValue(((short)this.audienceDanger * 2) - 4, 0, Leader(participantIndex).Gold / 50) * 0x32);
+			ushort amount = (ushort)((ushort)this.Owner.Helpers.ClampValue(((short)this.audienceDanger * 2) - 4, 0, Leader(participantIndex).ClassicGold / 50) * 0x32);
 
 			if (amount == 0)
 			{
@@ -603,7 +603,7 @@ namespace Civ_1_5_Remastered.Core.UI.Meetings
 		{
 			short personIndex = this.Owner.World.PersonParticipantIndex;
 
-			short amount = (short)((ushort)this.Owner.Helpers.ClampValue((short)this.audienceDanger, 0, Leader(participantIndex).Gold / 50) * 0x32);
+			short amount = (short)((ushort)this.Owner.Helpers.ClampValue((short)this.audienceDanger, 0, Leader(participantIndex).ClassicGold / 50) * 0x32);
 
 			if (amount != 0)
 			{
@@ -691,7 +691,7 @@ namespace Civ_1_5_Remastered.Core.UI.Meetings
 				return true;
 			}
 
-			short amount = (short)((ushort)this.Owner.Helpers.ClampValue(((Leader(enemyIndex).MartialMight / 2) * (Leader(participantIndex).Gold / 100)) / 50, 2, 9999) * 0x32);
+			short amount = (short)((ushort)this.Owner.Helpers.ClampValue(((Leader(enemyIndex).MartialMight / 2) * (Leader(participantIndex).ClassicGold / 100)) / 50, 2, 9999) * 0x32);
 
 			EmptyMessage()
 				.Number(amount);

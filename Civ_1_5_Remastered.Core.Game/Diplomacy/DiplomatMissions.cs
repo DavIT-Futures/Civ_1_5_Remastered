@@ -115,7 +115,7 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 				short distance = (short)this.Owner.Politics.FindNearestCityOfPlayer(participantIndex,
 					troops.PullSigned(participantIndex, troopIndex, UnitMemory.Horizontal), troops.PullSigned(participantIndex, troopIndex, UnitMemory.Vertical));
 				sbyte kind = troops.TroopKind(participantIndex, troopIndex);
-				short price = (short)(CentralProcessor.SignedQuotient((short)(this.Owner.World.Participants[participantIndex].Gold + 0x2ee), (short)(distance + 2)) *
+				short price = (short)(CentralProcessor.SignedQuotient((short)(this.Owner.World.Participants[participantIndex].ClassicGold + 0x2ee), (short)(distance + 2)) *
 					Tables.UnitKindWord(kind, UnitKindTable.Price));
 
 				if (kind != 0)
@@ -487,7 +487,7 @@ namespace Civ_1_5_Remastered.Core.Game.Diplomacy
 				return;
 			}
 
-			short cost = (short)(CentralProcessor.SignedQuotient((short)(ushort)((ushort)this.Owner.World.Participants[ownerIndex].Gold + 0x3e8), (short)(distance + 3)) * town.TrueExtent);
+			short cost = (short)(CentralProcessor.SignedQuotient((short)(ushort)((ushort)this.Owner.World.Participants[ownerIndex].ClassicGold + 0x3e8), (short)(distance + 3)) * town.TrueExtent);
 
 			if ((town.ConditionMarker & 1) != 0)
 			{

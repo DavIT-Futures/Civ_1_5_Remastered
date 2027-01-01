@@ -659,7 +659,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				{
 					if (Tables.UnitKindWord(town.PresentMakingIndex, UnitKindTable.TroopGroup) == approach)
 					{
-						this.round.Amount = (ushort)(player.Gold / 64);
+						this.round.Amount = (ushort)(player.ClassicGold / 64);
 					}
 				}
 			}
@@ -668,7 +668,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			{
 				if (-town.PresentMakingIndex >= 0x16 && -town.PresentMakingIndex <= 0x18)
 				{
-					this.round.Amount = (ushort)(player.Gold / 128);
+					this.round.Amount = (ushort)(player.ClassicGold / 128);
 				}
 			}
 
@@ -677,7 +677,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				this.round.Amount = (ushort)this.Owner.Helpers.ClampValue(
 					((short)Tables.BuildingWord(-town.PresentMakingIndex, BuildingTable.Price) * (short)this.round.CostFactor) -
 						town.MaterialsTally,
-					0, player.Gold / 8);
+					0, player.ClassicGold / 8);
 			}
 
 			bool unowned = (ushort)(this.Owner.MapOperations.ObtainTileOwner((short)this.round.Horizontal, (short)this.round.Vertical) + 1) == 0;
@@ -703,9 +703,9 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				}
 			}
 
-			if (player.Gold > 2000)
+			if (player.ClassicGold > 2000)
 			{
-				this.round.Amount = (ushort)(this.round.Amount + ((ushort)(player.Gold / 512)));
+				this.round.Amount = (ushort)(this.round.Amount + ((ushort)(player.ClassicGold / 512)));
 			}
 
 			town.MaterialsTally += (short)this.round.Amount;

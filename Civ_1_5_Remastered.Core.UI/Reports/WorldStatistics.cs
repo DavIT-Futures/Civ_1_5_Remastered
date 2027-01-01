@@ -381,7 +381,7 @@ namespace Civ_1_5_Remastered.Core.UI.Reports
 				switch (measure)
 				{
 					case 0:
-						values[place] = (ushort)this.Owner.World.Participants[participantIndex].Gold;
+						values[place] = (ushort)System.Math.Clamp(this.Owner.World.Participants[participantIndex].Gold, 0, ushort.MaxValue);
 						break;
 
 					case 1:
