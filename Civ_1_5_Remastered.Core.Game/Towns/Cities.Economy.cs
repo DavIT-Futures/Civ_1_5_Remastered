@@ -58,7 +58,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			CityTurn.Luxuries = (ushort)this.Owner.Helpers.ClampValue(((-(player.ResearchLevyRatio + player.LevyRatio - 10) * (trade - corrupt)) + 5) / 10, 0, trade);
 
 			CityTurn.Taxes = (ushort)this.Owner.Helpers.ClampValue(((player.LevyRatio * (trade - corrupt)) + 5) / 10, 0,
-				trade - (short)CityTurn.Luxuries - corrupt);
+				Math.Max(0, trade - (short)CityTurn.Luxuries - corrupt));
 
 			CityTurn.Science = (ushort)(CityTurn.Trade - CityTurn.Luxuries - CityTurn.Taxes - CityTurn.Corruption);
 

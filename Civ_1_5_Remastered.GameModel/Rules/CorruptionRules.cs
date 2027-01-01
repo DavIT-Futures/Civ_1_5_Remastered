@@ -3,6 +3,8 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 	/// <summary>
 	/// Corruption of city trade. The original formula grows with the distance to the palace; the remastered
 	/// Courthouse removes three quarters of it (the original only halved it), so distant cities are worth governing.
+	/// Under Anarchy the formula can exceed the city's trade (3 * distance / 80 passes 1 beyond 26 tiles), so the
+	/// result is capped at the trade: a city cannot lose more trade than it makes.
 	/// </summary>
 	public static class CorruptionRules
 	{
@@ -28,10 +30,14 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 			if (palace)
 			{
-				return corruption / 2;
+				corruption /= 2;
+			}
+			else if (courthouse)
+			{
+				corruption /= 4;
 			}
 
-			return courthouse ? corruption / 4 : corruption;
+			return System.Math.Clamp(corruption, 0, System.Math.Max(0, trade));
 		}
 	}
 }

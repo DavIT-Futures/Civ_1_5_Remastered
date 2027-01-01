@@ -14,6 +14,14 @@ namespace Civ_1_5_Remastered.Tests.GameModel
 		}
 
 		[Fact]
+		public void AnarchyCorruptionNeverExceedsTrade()
+		{
+			// 19 trade, 31 tiles from the palace under Anarchy: 19 * 31 * 3 / 80 = 22, more than the city makes.
+			Assert.Equal(19, CorruptionRules.Corruption(19, 31, 0, courthouse: false, palace: false));
+			Assert.Equal(9, CorruptionRules.Corruption(9, 32, 0, courthouse: false, palace: false));
+		}
+
+		[Fact]
 		public void CourthouseRemovesThreeQuarters()
 		{
 			Assert.Equal(2, CorruptionRules.Corruption(20, 16, Monarchy, courthouse: true, palace: false));
