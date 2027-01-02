@@ -370,6 +370,35 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			this.Owner.World.Participants[participantIndex].Gold += revenue;
 			this.Owner.World.Participants[participantIndex].InquiryHeadway += revenue;
 
+			short trade = RouteTrade(townIndex, participantIndex);
+			int replacedIndex = -1;
+			bool alreadyLinked = false;
+
+			for (int routeIndex = 0; routeIndex < 3; routeIndex++)
+			{
+				ushort routeTownIndex = (byte)home.CommerceTownIndices[routeIndex];
+
+				if (routeTownIndex == (ushort)townIndex)
+				{
+					replacedIndex = -1;
+					alreadyLinked = true;
+					break;
+				}
+
+				short routeTrade = routeTownIndex == 0xff ? (short)-1 : RouteTrade((short)routeTownIndex, participantIndex);
+
+				if (routeTrade < trade)
+				{
+					trade = routeTrade;
+					replacedIndex = routeIndex;
+				}
+			}
+
+			if (replacedIndex != -1)
+			{
+				home.CommerceTownIndices[replacedIndex] = (sbyte)townIndex;
+			}
+
 			if (participantIndex == this.Owner.World.PersonParticipantIndex)
 			{
 				Message(this.Processor.PullGlobalWord((ushort)(((troopIndex & 7) << 1) + TradeGoodsNamesAddress)))
@@ -387,39 +416,34 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 
 				this.Owner.Words.Append(".\n");
 
+				if (replacedIndex != -1)
+				{
+					// Same formula as the trade the route adds to the home city every turn (see
+					// Cities.CountCorruptionAndTradeRoutes and the route list on the city screen).
+					int shift = town.ParticipantIndex != participantIndex ? 3 : 4;
+					int perTurn = ((short)home.RootCommerce + (short)town.RootCommerce + 4) >> shift;
+
+					this.Owner.Words.Append("Trade per turn: +");
+					this.Owner.Words.Append(this.Owner.Runtime.IntegerToText((short)perTurn, 10));
+					this.Owner.Words.Append(" in ");
+					ObtainCityLabel((short)homeIndex);
+					this.Owner.Words.Append(".\n");
+				}
+				else if (alreadyLinked)
+				{
+					this.Owner.Words.Append("(route already exists,\nno extra trade per turn)\n");
+				}
+				else
+				{
+					this.Owner.Words.Append("(3 better routes already,\nno extra trade per turn)\n");
+				}
+
 				this.Owner.TurnHooks.ShowDialog(TextBuffer.Address, 80, 80);
 
 				this.Owner.TurnHooks.DrawStatusBar();
 			}
 
 			this.Owner.UnitOperations.DestroyUnit(participantIndex, troopIndex);
-
-			short trade = RouteTrade(townIndex, participantIndex);
-			int replacedIndex = -1;
-
-			for (int routeIndex = 0; routeIndex < 3; routeIndex++)
-			{
-				ushort routeTownIndex = (byte)home.CommerceTownIndices[routeIndex];
-
-				if (routeTownIndex == (ushort)townIndex)
-				{
-					replacedIndex = -1;
-					break;
-				}
-
-				short routeTrade = routeTownIndex == 0xff ? (short)-1 : RouteTrade((short)routeTownIndex, participantIndex);
-
-				if (routeTrade < trade)
-				{
-					trade = routeTrade;
-					replacedIndex = routeIndex;
-				}
-			}
-
-			if (replacedIndex != -1)
-			{
-				home.CommerceTownIndices[replacedIndex] = (sbyte)townIndex;
-			}
 
 			return 1;
 		}
