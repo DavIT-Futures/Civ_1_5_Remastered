@@ -14,6 +14,9 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 		public const int Diplomat = 0x1a;
 
+		/// <summary>Caravan.</summary>
+		public const int Caravan = 0x1b;
+
 		/// <summary>The first extra kind of the remaster.</summary>
 		public const int Pikemen = 0x1c;
 

@@ -148,13 +148,13 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 
 			if (this.Owner.MapOperations.ObtainTerrainType(nearHorizontal, nearVertical) == MapRules.OceanTerrain || startTerrain != MapRules.OceanTerrain)
 			{
-				ClearTravel(FoundUnitParticipant, nearTroopIndex);
+				ClearTravelOnContact(FoundUnitParticipant, nearTroopIndex, nearHorizontal, nearVertical);
 			}
 
 			if (this.Owner.MapOperations.ObtainTerrainType(nearHorizontal, nearVertical) != MapRules.OceanTerrain || startTerrain == MapRules.OceanTerrain ||
 				this.troops.KindField(participantIndex, troopIndex, UnitKindTable.LandGroup) == UnitKindTable.AirUnits)
 			{
-				ClearTravel(participantIndex, troopIndex);
+				ClearTravelOnContact(participantIndex, troopIndex, horizontalLocation, verticalLocation);
 			}
 
 			if ((nearImprovements & CityImprovement) == 0)
@@ -284,7 +284,7 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 			{
 				this.troops.Assign(FoundUnitParticipant, farTroopIndex, UnitMemory.Status,
 					(byte)(this.troops.Pull(FoundUnitParticipant, farTroopIndex, UnitMemory.Status) & ~(int)UnitStatus.Sentry));
-				ClearTravel(FoundUnitParticipant, farTroopIndex);
+				ClearTravelOnContact(FoundUnitParticipant, farTroopIndex, farHorizontal, farVertical);
 
 				if ((startImprovements & CityImprovement) == 0)
 				{
@@ -305,6 +305,22 @@ namespace Civ_1_5_Remastered.Core.Game.Units
 
 				this.Owner.MapOperations.RepaintMapTile(horizontalLocation, verticalLocation);
 			}
+		}
+
+		/// <summary>
+		/// A unit meets a foreign unit and stops its GoTo, except a human player's Caravan on a road or railroad
+		/// (<see cref="MovementRules.KeepsGotoNextToForeignUnits"/>).
+		/// </summary>
+		private void ClearTravelOnContact(short participantIndex, short troopIndex, int horizontalLocation, int verticalLocation)
+		{
+			if (participantIndex == this.Owner.World.PersonParticipantIndex &&
+				MovementRules.KeepsGotoNextToForeignUnits(this.troops.Pull(participantIndex, troopIndex, UnitMemory.Kind),
+					this.Owner.MapOperations.ObtainTileImprovements(horizontalLocation, verticalLocation)))
+			{
+				return;
+			}
+
+			ClearTravel(participantIndex, troopIndex);
 		}
 
 		private void RepaintRingTile(short participantIndex, int ringHorizontal, int ringVertical)

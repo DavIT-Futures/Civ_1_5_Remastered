@@ -38,6 +38,19 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 		public static bool ObeysZoneOfControl(int kind) => UnitKinds.IsMilitary(kind);
 
 		/// <summary>
+		/// Remaster change: a human player's Caravan on a road or railroad keeps its GoTo order when it meets a foreign
+		/// unit (or one comes next to it) and goes on; in the original game every unit stopped there.
+		/// </summary>
+		/// <param name="kind">Unit kind.</param>
+		/// <param name="improvements">Improvements of the tile the unit stands on.</param>
+		/// <returns>True when the GoTo order is kept.</returns>
+		public static bool KeepsGotoNextToForeignUnits(int kind, int improvements) =>
+			kind == UnitKinds.Caravan && (improvements & (RoadBit | RailroadRules.RailroadBit)) != 0;
+
+		/// <summary>The road bit of the tile improvements.</summary>
+		public const int RoadBit = 0x8;
+
+		/// <summary>
 		/// Wraps a horizontal map coordinate across the cylindrical world boundary.
 		/// </summary>
 		/// <param name="horizontal">Raw horizontal coordinate.</param>
