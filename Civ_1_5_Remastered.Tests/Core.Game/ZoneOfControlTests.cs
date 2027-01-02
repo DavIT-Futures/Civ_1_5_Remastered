@@ -60,6 +60,42 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 		});
 
 		/// <summary>
+		/// GoTo follows the same rule: a Caravan or a Diplomat on GoTo steps from one tile next to a foreign unit to
+		/// another (along a road or railroad past foreign units) instead of stopping; a military unit is still held.
+		/// </summary>
+		[Theory]
+		[InlineData(Phalanx, false)]
+		[InlineData(UnitKinds.Diplomat, true)]
+		[InlineData(UnitKinds.Diplomat + 1, true)]
+		public Task GotoStepsBetweenTwoTilesNextToAForeignUnitOnlyForUnitsTheZoneDoesNotHold(short kind, bool allowed) => FittingSaves.OnFirstFittingSave(TimeSpan.FromMinutes(1), (game, save) =>
+		{
+			var engine = game.Engine;
+
+			if (!FindPassage(game, out short mover, out (int Horizontal, int Vertical) from, out (int Horizontal, int Vertical) to))
+			{
+				return false;
+			}
+
+			ushort created = engine.UnitOperations.CreateUnit(mover, kind, from.Horizontal, from.Vertical);
+
+			if (created == 0xffff)
+			{
+				return false;
+			}
+
+			ushort occupied = engine.UnitOperations.MayOccupyTile(mover, from.Horizontal, from.Vertical);
+			Assert.NotEqual(0, occupied);
+
+			object planner = engine.Routing;
+			MethodInfo mayGoto = planner.GetType().GetMethod("MayGotoTile", BindingFlags.Instance | BindingFlags.NonPublic)!;
+			object[] arguments = { mover, UnitMemory.Offset(mover, created), (short)to.Horizontal, (short)to.Vertical, occupied, (ushort)0 };
+
+			Assert.Equal(allowed, (bool)mayGoto.Invoke(planner, arguments)!);
+
+			return true;
+		});
+
+		/// <summary>
 		/// A computer civilization and two empty land tiles next to each other, both next to a unit of another
 		/// civilization, neither of them a city.
 		/// </summary>

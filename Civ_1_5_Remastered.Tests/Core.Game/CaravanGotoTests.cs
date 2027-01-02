@@ -34,8 +34,8 @@ namespace Civ_1_5_Remastered.Tests.Core.Game
 				var engine = game.Engine;
 				UnitMemory troops = new UnitMemory(engine.Processor);
 				short person = engine.World.PersonParticipantIndex;
-				City? own = engine.World.Towns.FirstOrDefault(t => t.ConditionMarker != 0xff && t.ParticipantIndex == person);
-				City? other = engine.World.Towns.FirstOrDefault(t => t.ConditionMarker != 0xff && t.ParticipantIndex != person && t.ParticipantIndex > 0);
+				City? own = engine.World.Towns.FirstOrDefault(town => town.ConditionMarker != 0xff && town.ParticipantIndex == person);
+				City? other = engine.World.Towns.FirstOrDefault(town => town.ConditionMarker != 0xff && town.ParticipantIndex != person && town.ParticipantIndex > 0);
 
 				if (own == null || other == null)
 				{

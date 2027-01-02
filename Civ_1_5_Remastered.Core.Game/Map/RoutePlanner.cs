@@ -600,6 +600,11 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 			return (ushort)best;
 		}
 
+		/// <summary>
+		/// Whether a GoTo step may go to a tile. The zone of control of foreign units holds only the units it holds
+		/// when moved by hand (<see cref="MovementRules.ObeysZoneOfControl"/>): a Caravan or a Diplomat on GoTo goes on
+		/// along a road or railroad past foreign units instead of stopping (before, every unit was held).
+		/// </summary>
 		private bool MayGotoTile(short participantIndex, ushort troop, short horizontalLocation, short verticalLocation, ushort occupied, out ushort terrain)
 		{
 			terrain = this.Owner.MapOperations.ObtainTerrainType(horizontalLocation, verticalLocation);
@@ -613,7 +618,8 @@ namespace Civ_1_5_Remastered.Core.Game.Map
 				ushort kind = (ushort)(0x22 * (sbyte)this.Troops.PullAt(troop, UnitMemory.Kind));
 
 				if ((Tables.UnitKindWordAt(kind, UnitKindTable.LandGroup) == 2) == (terrain == 0xa) &&
-					(occupied == 0 || this.Owner.UnitOperations.MayOccupyTile(participantIndex, horizontalLocation, verticalLocation) == 0))
+					(occupied == 0 || !MovementRules.ObeysZoneOfControl((sbyte)this.Troops.PullAt(troop, UnitMemory.Kind)) ||
+						this.Owner.UnitOperations.MayOccupyTile(participantIndex, horizontalLocation, verticalLocation) == 0))
 				{
 					allowed = true;
 				}
