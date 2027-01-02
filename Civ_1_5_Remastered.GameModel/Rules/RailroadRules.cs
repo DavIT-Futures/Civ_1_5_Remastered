@@ -10,7 +10,7 @@ namespace Civ_1_5_Remastered.GameModel.Rules
 
 		public const int RailroadTechnology = 0x31;
 
-		public const int MaximumFreeStepsPerTurn = 30;
+		public const int MaximumFreeStepsPerTurn = 60;
 
 		/// <summary>
 		/// Determines whether a tile possesses a functional railroad.
