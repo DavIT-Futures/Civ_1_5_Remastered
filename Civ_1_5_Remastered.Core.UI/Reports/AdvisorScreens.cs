@@ -4,7 +4,7 @@ using Civ_1_5_Remastered.GameModel.Rules;
 
 namespace Civ_1_5_Remastered.Core.UI.Reports
 {
-	public class AdvisorScreens : GameComponent, IAdvisorScreens
+	public partial class AdvisorScreens : GameComponent, IAdvisorScreens
 	{
 		private const short KeyLineTop = 191;
 

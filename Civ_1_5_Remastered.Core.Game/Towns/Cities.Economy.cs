@@ -5,6 +5,33 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 {
 	public partial class Cities
 	{
+		private RouteMeasure? routeMeasure;
+
+		public TradeRouteYield MeasureTradeRoutes(short townIndex)
+		{
+			using var _ = this.Processor.Journal.Scope($"MeasureTradeRoutes({townIndex})");
+
+			RouteMeasure? outer = this.routeMeasure;
+			RouteMeasure measure = new RouteMeasure(townIndex);
+			this.routeMeasure = measure;
+
+			try
+			{
+				HandleCity(townIndex, -1);
+			}
+			finally
+			{
+				this.routeMeasure = outer;
+			}
+
+			if ((this.Owner.World.Towns[townIndex].ConditionMarker & 1) != 0)
+			{
+				return new TradeRouteYield(townIndex, measure.Routes, 0, 0, 0);
+			}
+
+			return new TradeRouteYield(townIndex, measure.Routes, measure.Gold, measure.Luxuries, measure.Science);
+		}
+
 		private void CountCorruptionAndTradeRoutes(short townIndex)
 		{
 			City town = this.Owner.World.Towns[townIndex];
@@ -39,6 +66,11 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 				short share = (short)(partner.RootCommerce + CityTurn.Trade + 4);
 				share = (short)(partner.ParticipantIndex != owner ? share / 8 : share / 16);
 				CityTurn.Trade = (ushort)(CityTurn.Trade + share);
+
+				if (this.routeMeasure != null && this.routeMeasure.TownIndex == townIndex)
+				{
+					this.routeMeasure.Routes.Add(new TradeRouteShare((short)this.round.OtherCity, share));
+				}
 			}
 
 			this.round.Item = 3;
@@ -46,25 +78,56 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 
 		private void SplitTrade(short townIndex)
 		{
+			TradeYield yield = YieldOfTrade(townIndex, (short)CityTurn.Trade);
+
+			CityTurn.Corruption = yield.Corruption;
+			CityTurn.Luxuries = yield.Luxuries;
+			CityTurn.Taxes = yield.Taxes;
+			CityTurn.Science = yield.Science;
+
+			RouteMeasure? measure = this.routeMeasure;
+
+			if (measure != null && measure.TownIndex == townIndex && measure.Routes.Count > 0)
+			{
+				short routeTrade = 0;
+
+				foreach (TradeRouteShare route in measure.Routes)
+				{
+					routeTrade += route.Trade;
+				}
+
+				TradeYield without = YieldOfTrade(townIndex, (short)((short)CityTurn.Trade - routeTrade));
+
+				measure.Gold = yield.Taxes - without.Taxes;
+				measure.Luxuries = yield.Luxuries - without.Luxuries;
+				measure.Science = BoostScience(townIndex, yield.Science) - BoostScience(townIndex, without.Science);
+			}
+		}
+
+		/// <summary>
+		/// Corruption, luxuries, taxes and (raw) science of a city from the given trade: tax rates, specialists,
+		/// Marketplace, Bank and Wealth, as SplitTrade counts them, without touching the city's turn values.
+		/// </summary>
+		private TradeYield YieldOfTrade(short townIndex, short trade)
+		{
 			City town = this.Owner.World.Towns[townIndex];
 			Player player = this.Owner.World.Participants[(short)CityTurn.Owner];
 
-			CityTurn.Corruption = (ushort)CorruptionRules.Corruption((short)CityTurn.Trade, (short)CityTurn.PalaceDistance, player.RegimeKind,
+			ushort corruption = (ushort)CorruptionRules.Corruption(trade, (short)CityTurn.PalaceDistance, player.RegimeKind,
 				town.Has(CityStructure.Courthouse), town.Has(CityStructure.Palace));
 
-			short trade = (short)CityTurn.Trade;
-			short corrupt = (short)CityTurn.Corruption;
+			short corrupt = (short)corruption;
 
-			CityTurn.Luxuries = (ushort)this.Owner.Helpers.ClampValue(((-(player.ResearchLevyRatio + player.LevyRatio - 10) * (trade - corrupt)) + 5) / 10, 0, trade);
+			ushort luxuries = (ushort)this.Owner.Helpers.ClampValue(((-(player.ResearchLevyRatio + player.LevyRatio - 10) * (trade - corrupt)) + 5) / 10, 0, trade);
 
-			CityTurn.Taxes = (ushort)this.Owner.Helpers.ClampValue(((player.LevyRatio * (trade - corrupt)) + 5) / 10, 0,
-				Math.Max(0, trade - (short)CityTurn.Luxuries - corrupt));
+			ushort taxes = (ushort)this.Owner.Helpers.ClampValue(((player.LevyRatio * (trade - corrupt)) + 5) / 10, 0,
+				Math.Max(0, trade - (short)luxuries - corrupt));
 
-			CityTurn.Science = (ushort)(CityTurn.Trade - CityTurn.Luxuries - CityTurn.Taxes - CityTurn.Corruption);
+			ushort science = (ushort)((ushort)trade - luxuries - taxes - corruption);
 
-			CityTurn.Taxes = (ushort)(CityTurn.Taxes + (ushort)(TallySpecialists(1) << 1));
-			CityTurn.Science = (ushort)(CityTurn.Science + (ushort)(TallySpecialists(2) << 1));
-			CityTurn.Luxuries = (ushort)(CityTurn.Luxuries + (ushort)(TallySpecialists(3) << 1));
+			taxes = (ushort)(taxes + (ushort)(TallySpecialists(1) << 1));
+			science = (ushort)(science + (ushort)(TallySpecialists(2) << 1));
+			luxuries = (ushort)(luxuries + (ushort)(TallySpecialists(3) << 1));
 
 			foreach (ushort improvement in new ushort[] { 0x10, 0x200 })
 			{
@@ -73,15 +136,53 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 					continue;
 				}
 
-				CityTurn.Luxuries = (ushort)(CityTurn.Luxuries + ((ushort)((short)CityTurn.Luxuries / 2)));
-				CityTurn.Taxes = (ushort)(CityTurn.Taxes + ((ushort)((short)CityTurn.Taxes / 2)));
+				luxuries = (ushort)(luxuries + ((ushort)((short)luxuries / 2)));
+				taxes = (ushort)(taxes + ((ushort)((short)taxes / 2)));
 			}
 
 			if (town.PresentMakingIndex == SpecialProjects.Wealth)
 			{
 				int wealthGain = GetSpecialProjectConversion(town);
-				CityTurn.Taxes = (ushort)(CityTurn.Taxes + wealthGain);
+				taxes = (ushort)(taxes + wealthGain);
 			}
+
+			return new TradeYield(corruption, luxuries, taxes, science);
+		}
+
+		/// <summary>Science of a city after Library, University, Newton's College, Copernicus and Research.</summary>
+		private ushort BoostScience(short townIndex, ushort science)
+		{
+			City town = this.Owner.World.Towns[townIndex];
+			short owner = (short)CityTurn.Owner;
+			ushort value = science;
+
+			foreach (ushort improvement in new ushort[] { 0x20, 0x800 })
+			{
+				if ((town.StructureMarkersLow & improvement) == 0)
+				{
+					continue;
+				}
+
+				value = (ushort)(value + ((ushort)((short)science / 2)));
+
+				if (PlayerEnjoysWonderEffect(owner, 0xc) != 0)
+				{
+					value = (ushort)(value + (science / 3));
+				}
+			}
+
+			if (ObtainWonderCityIdentifier(10) == (ushort)townIndex)
+			{
+				value = (ushort)(value * 2);
+			}
+
+			if (town.PresentMakingIndex == SpecialProjects.Research)
+			{
+				int researchGain = GetSpecialProjectConversion(town);
+				value = (ushort)(value + researchGain);
+			}
+
+			return value;
 		}
 
 		private int GetSpecialProjectConversion(City town)
@@ -101,33 +202,7 @@ namespace Civ_1_5_Remastered.Core.Game.Towns
 			short owner = (short)CityTurn.Owner;
 			Player player = this.Owner.World.Participants[owner];
 
-			this.round.Value = CityTurn.Science;
-
-			foreach (ushort improvement in new ushort[] { 0x20, 0x800 })
-			{
-				if ((town.StructureMarkersLow & improvement) == 0)
-				{
-					continue;
-				}
-
-				this.round.Value = (ushort)(this.round.Value + ((ushort)((short)CityTurn.Science / 2)));
-
-				if (PlayerEnjoysWonderEffect(owner, 0xc) != 0)
-				{
-					this.round.Value = (ushort)(this.round.Value + (CityTurn.Science / 3));
-				}
-			}
-
-			if (ObtainWonderCityIdentifier(10) == (ushort)townIndex)
-			{
-				this.round.Value = (ushort)(this.round.Value * 2);
-			}
-
-			if (town.PresentMakingIndex == SpecialProjects.Research)
-			{
-				int researchGain = GetSpecialProjectConversion(town);
-				this.round.Value = (ushort)(this.round.Value + researchGain);
-			}
+			this.round.Value = BoostScience(townIndex, CityTurn.Science);
 
 			CityTurn.Science = this.round.Value;
 			CityTurn.Happy = 0;

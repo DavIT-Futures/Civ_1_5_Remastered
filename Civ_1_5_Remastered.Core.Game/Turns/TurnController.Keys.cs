@@ -65,6 +65,10 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					this.Owner.Briefings.ShowTradeReport(person);
 					break;
 
+				case KeyCodes.ShiftFunctionKeyFive:
+					this.Owner.Briefings.ShowTradeRoutesReport(person);
+					break;
+
 				case KeyCodes.FunctionKeySix:
 					this.Owner.Briefings.ShowScienceReport(person);
 					break;
@@ -220,6 +224,7 @@ namespace Civ_1_5_Remastered.Core.Game.Turns
 					this.Owner.HelpSystem.ShowNotePopup("--- Remastered Keys ---",
 						"F12  War Advisor: 1-6 details,\n" +
 						"     T talks to a ruler (embassy)\n" +
+						"Shift+F5  Trade Routes report\n" +
 						"a    Automate Settlers (all cities\n" +
 						"     or one city, then 6 modes)\n" +
 						"e    Upgrade unit for gold, up to\n" +

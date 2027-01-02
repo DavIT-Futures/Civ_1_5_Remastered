@@ -44,5 +44,8 @@ namespace Civ_1_5_Remastered.Core.Shared.Services
 		/// <summary>Turns the least productive workers of a city into entertainers until it is no longer in disorder.</summary>
 		/// <returns><c>true</c> when the city is calm.</returns>
 		bool CalmCity(short townIndex);
+
+		/// <summary>The trade routes of a city and what they bring it each turn (the Trade Routes report).</summary>
+		TradeRouteYield MeasureTradeRoutes(short townIndex);
 	}
 }

@@ -16,6 +16,9 @@ namespace Civ_1_5_Remastered.Core.Shared.Services
 
 		void ShowTradeReport(short participantIndex);
 
+		/// <summary>The remaster's Trade Routes report: each city's routes and what they bring per turn.</summary>
+		void ShowTradeRoutesReport(short participantIndex);
+
 		void ShowMilitaryReport();
 
 		void ShowIntelligenceReport(short participantIndex);

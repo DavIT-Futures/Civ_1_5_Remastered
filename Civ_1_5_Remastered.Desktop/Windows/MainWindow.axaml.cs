@@ -409,6 +409,7 @@ public partial class MainWindow : Window, IGameHost
 					case Key.NumPad9: this.session.VideoCard.Tokens.Enqueue(0x4939); arguments.Handled = true; break;
 					case Key.PageDown:
 					case Key.NumPad3: this.session.VideoCard.Tokens.Enqueue(0x5133); arguments.Handled = true; break;
+					case Key.F5: this.session.VideoCard.Tokens.Enqueue(0x5800); arguments.Handled = true; break;
 					default:
 						if (TryEnqueueAlphanumeric(arguments.Key, true))
 						{
